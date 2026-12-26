@@ -1,6 +1,7 @@
 """web-evidence 2: one call, and the sections of the web that answer a question come back. Local ranking, no account, nothing stored on disk.
 
-POST /search {"query": search words, "question": what the person asked (stays on this machine), "budget": characters}
+POST /search {"query": search words, "question": what the person asked (stays on this machine), "budget": characters,
+              "days": only the last n days, "voices": true = what people write in forums}
     1. asks all sources at once and ranks their excerpts                        (about 1-2 s, enough for most questions)
     2. evidence weak? reads the most promising pages itself, up to 14 at once   (1-2 s more)
     3. still weak? says so, so that the model searches again in other words instead of guessing
@@ -18,37 +19,39 @@ WEAK, SURE = float(os.environ.get("WEAK", "3.0")), float(os.environ.get("SURE", 
 pool, reader = cf.ThreadPoolExecutor(16), cf.ThreadPoolExecutor(32)
 paused: dict[str, float] = {}; hits: dict[str, tuple[float, list]] = {}; cache: dict[str, tuple[float, dict]] = {}
 libc = ctypes.CDLL("libc.so.6")                                          # glibc keeps freed memory: without malloc_trim 1.15 GB in use after a while, with it 0.4
+BOARD = re.compile(r"(?i)(?:musst du? dich|du musst dich|bitte) (?:erst )?(?:registrieren|anmelden)|jetzt registrieren|(?:log|sign) ?in (?:or|to) |register (?:now|to reply)|reaktionen ?:? ?\d+ punkte|kategorien? .{0,40}themen .{0,40}beiträge")      # forum furniture
 words = lambda s: set(re.findall(r"\w{3,}", s.lower()))
 
 
-def ask(name: str, q: str) -> list[dict]:
+def ask(name: str, q: str, days: int = 0, voices: bool = False) -> list[dict]:
     if paused.get(name, 0) > time.time(): return []
-    try: return sources.ALL[name](q)
+    try: return sources.ALL[name](q, days, voices)
     except Exception as x:
         if "429" in str(x): paused[name] = time.time() + 90              # free of charge means: respect the limit
         log.info("source %s: %s", name, str(x)[:80]); return []
 
 
-def gather(q: str) -> list[dict]:
+def gather(q: str, days: int = 0, voices: bool = False) -> list[dict]:
     """The same words within 10 minutes: no need to bother the sources again (the sections are still chosen anew for every question)."""
-    k = q.strip().lower(); old = hits.get(k)
+    k = f"{days} {voices} {q.strip().lower()}"; old = hits.get(k)
     if old and time.time() - old[0] < 600: return copy.deepcopy(old[1])
-    C = collect(q)
+    C = collect(q, days, voices)
     if len(hits) > 100: hits.clear()
     if C: hits[k] = (time.time(), copy.deepcopy(C))
     return C
 
 
-def collect(q: str) -> list[dict]:
+def collect(q: str, days: int = 0, voices: bool = False) -> list[dict]:
     """All sources at once. Whoever is missing after 1.6 s is left out, after 1.2 s if two have answered; with next to nothing it waits longer."""
-    t0 = time.time(); fs = {pool.submit(ask, n, q): n for n in USE}; got = {}
+    use = USE + ["hackernews"] * voices; late = 2.5 if voices or days else 0.0          # two searches in a row take longer
+    t0 = time.time(); fs = {pool.submit(ask, n, q, days, voices): n for n in use}; got = {}
     while len(got) < len(fs):
         done, _ = cf.wait([f for f in fs if fs[f] not in got], timeout=0.1, return_when=cf.FIRST_COMPLETED)
         for f in done: got[fs[f]] = f.result()
-        if time.time() - t0 > (6 if sum(map(len, got.values())) < 8 else 1.2 if sum(map(bool, got.values())) >= 2 else 1.6): break
+        if time.time() - t0 > (6 if sum(map(len, got.values())) < 8 else late or (1.2 if sum(map(bool, got.values())) >= 2 else 1.6)): break
     C: dict[str, dict] = {}
     for i in range(20):                                                  # interleaved: the first hit of every source, then the second ...
-        for n in USE:
+        for n in use:
             if i < len(got.get(n, [])):
                 h = got[n][i]; c = C.setdefault(sources.key(h["url"]), {"url": h["url"], "title": h["title"], "date": "", "ex": []})
                 c["date"] = c["date"] or h["date"]; c["ex"].append((n, h["text"]))
@@ -59,7 +62,7 @@ def page(u: str, wait: float = 5.0, links: bool = False) -> dict:
     """Kept for 30 minutes: a search is often followed by reading the same page."""
     k = f"{links} {u}"; hit = cache.get(k)
     if hit and time.time() - hit[0] < 1800: return hit[1]
-    try: ct, b, _ = net.fetch(u, wait); out = pages.read(ct, b, u, links)
+    try: ct, b, _ = net.fetch(u, wait); out = pages.read(ct, b, u, links, bool(sources.COMMUNITY.search(u)))
     except Exception as x: return {"error": str(x)[:160] or type(x).__name__}
     if len(cache) > 150:
         for old in sorted(cache, key=lambda c: cache[c][0])[:50]: cache.pop(old, None)
@@ -87,6 +90,7 @@ def split(C: list[dict]) -> list[dict]:
         if "text" in g: c["date"] = c["date"] or g.get("date", ""); c["title"] = c["title"] or g.get("title", "")
         parts = [("facts", "", f) for f in g.get("facts", [])] + [(n, h, s) for n, t in c["ex"] for h, s in ([("", t)] if n == "searxng" and t else pages.excerpts(t))] + [("page", h, s) for h, s in pages.sections(g.get("text", ""))[:200]]
         for src, h, s in parts:
+            if BOARD.search(s) and len(s) < 700: continue
             k = re.sub(r"\W+", "", s.lower())[:300]
             if k not in seen: seen.add(k); P.append({"c": i, "src": src, "h": h, "t": s, "n": len(P)})
     return P
@@ -115,25 +119,46 @@ def select(P: list[dict], s: list[float], budget: int, show: int = 6, per: int =
     return best
 
 
-def search(q: str, question: str = "", budget: int = 3000, limit: int = 10) -> dict:
-    t0 = time.time(); aw, qw = words(question), words(q)
-    if question and qw and len(qw & aw) < 0.2 * len(qw): question = f"{question[:400]} ({q})"     # the search is about a side question: rank for both
-    C = gather(q); t1 = time.time(); known: dict = {}; steps = 1; read = 0
-    if not C: return {"results": [], "evidence": "none", "stats": {"s": round(t1 - t0, 2)}}
-    P = split(C); s = score(P, C, q, question, known, 60); best = select(P, s, budget)
-    top = sorted((P[k]["m"] for k in best), reverse=True); good = len({P[k]["c"] for k in best if P[k]["m"] >= WEAK})
-    if good < 2 or top[0] < SURE:                                        # one good page can be wrong, two rarely
+def older(old: list[dict], n: int) -> list[dict]:
+    return [{"url": c["url"], "title": c["title"], "date": c["date"], "older": True, "preview": next((t for _, t in c["ex"] if t), "")[:160]} for c in sorted(old, key=lambda c: c["date"], reverse=True)[:n]]
+
+
+def search(q: str, question: str = "", budget: int = 3000, limit: int = 10, days: int = 0, voices: bool = False) -> dict:
+    """days: only what is dated within the last days (undated pages are marked as such). voices: what people write in forums, not articles."""
+    t0 = time.time(); aw, qw = words(question), words(q); cut = sources.since(days) if days else ""; show = 8 if voices else 6
+    if voices: question = f"{question} ({q}: experiences, opinions, problems, praise of users)"[:600]
+    elif question and qw and len(qw & aw) < 0.2 * len(qw): question = f"{question[:400]} ({q})"     # the search is about a side question: rank for both
+    C = gather(q, days, voices); t1 = time.time(); known: dict = {}; steps = 1; read = 0; old: list[dict] = []
+    def fresh():                                                         # dates can turn up with the page itself
+        nonlocal C
+        if days: old.extend(c for c in C if c["date"] and c["date"] < cut); C = [c for c in C if not (c["date"] and c["date"] < cut)]
+    def choose(most: int):
+        P = split(C); s = score(P, C, q, question, known, most)
+        if days: s = [x * (1 if C[p["c"]]["date"] else .7) for x, p in zip(s, P)]
+        if voices:                                                       # forums first; articles only fill up when there are hardly any
+            com = [bool(sources.COMMUNITY.search(C[p["c"]]["url"])) for p in P]; many = len({p["c"] for p, k, x in zip(P, com, s) if k and p["m"] >= 0}) >= 3
+            s = [x if k else (-1.0 if many else .5 * x) for x, k in zip(s, com)]
+        best = select(P, s, budget, show, 2 if voices else 3)
+        if best and (voices or days): floor = max(P[k]["m"] for k in best) - 4.5; best = [k for k in best if P[k]["m"] >= floor]     # few good ones beat many
+        return P, s, best
+    fresh()
+    if not C: return {"results": [], "more": older(old, limit), "evidence": "none", "stats": {"s": round(t1 - t0, 2), "too_old": len(old)}}
+    P, s, best = choose(60); top = sorted((P[k]["m"] for k in best), reverse=True); good = len({P[k]["c"] for k in best if P[k]["m"] >= WEAK})
+    if good < 2 or top[0] < SURE or (days and sum(bool(C[c]["date"]) for c in {P[k]["c"] for k in best}) < 3):      # one good page can be wrong, two rarely
         steps = 2; lead = {}
         for p in P: lead[p["c"]] = max(lead.get(p["c"], -99.0), p["m"])
-        read = readable(C, sorted(range(len(C)), key=lambda i: -lead.get(i, -99.0)), 2.5)
-        P = split(C); s = score(P, C, q, question, known, 110); best = select(P, s, budget); top = sorted((P[k]["m"] for k in best), reverse=True)
+        order = sorted(range(len(C)), key=lambda i: -lead.get(i, -99.0))
+        if voices: order.sort(key=lambda i: not sources.COMMUNITY.search(C[i]["url"]))
+        read = readable(C, order, 2.5)
+        for c in C: c["date"] = c["date"] or (c.get("page") or {}).get("date", "")
+        fresh(); P, s, best = choose(110); top = sorted((P[k]["m"] for k in best), reverse=True)
     out = []
     for c in sorted({P[k]["c"] for k in best}, key=lambda c: -max(s[k] for k in best if P[k]["c"] == c)):
         ks = sorted((k for k in best if P[k]["c"] == c), key=lambda k: P[k]["n"])
-        out.append({"url": C[c]["url"], "title": C[c]["title"], "date": C[c]["date"], "score": round(max(P[k]["m"] for k in ks), 1), "passages": [(f'{P[k]["h"]}: ' if P[k]["h"] and P[k]["h"][:40] not in C[c]["title"] else "") + P[k]["t"] for k in ks]})
-    shown = {o["url"] for o in out}; more = [{"url": c["url"], "title": c["title"], "date": c["date"], "preview": next((t for _, t in c["ex"] if t), "")[:160]} for c in C if c["url"] not in shown][:max(0, limit - len(out))]
+        out.append({"url": C[c]["url"], "title": C[c]["title"], "date": C[c]["date"], "community": bool(sources.COMMUNITY.search(C[c]["url"])), "score": round(max(P[k]["m"] for k in ks), 1), "passages": [(f'{P[k]["h"]}: ' if P[k]["h"] and P[k]["h"][:40] not in C[c]["title"] else "") + P[k]["t"] for k in ks]})
+    shown = {o["url"] for o in out}; more = [{"url": c["url"], "title": c["title"], "date": c["date"], "preview": next((t for _, t in c["ex"] if t), "")[:160]} for c in C if c["url"] not in shown][:max(0, limit - len(out))] + (older(old, 3) if len(out) < 3 else [])
     ev = "none" if not top else "weak" if top[0] < WEAK else "ok"
-    st = {"step": steps, "candidates": len(C), "pages_read": read, "sections": len(P), "top": round(top[0], 1) if top else None, "sources_s": round(t1 - t0, 2), "s": round(time.time() - t0, 2)}
+    st = {"step": steps, "candidates": len(C), "too_old": len(old), "pages_read": read, "sections": len(P), "top": round(top[0], 1) if top else None, "sources_s": round(t1 - t0, 2), "s": round(time.time() - t0, 2)}
     return {"results": out, "more": more, "evidence": ev, "stats": st}
 
 
@@ -171,7 +196,7 @@ class H(BaseHTTPRequestHandler):
         try:
             r = json.loads(self.rfile.read(n)); t = time.time()
             if self.path == "/search":
-                o = search(str(r["query"])[:300], str(r.get("question") or "")[:700], min(int(r.get("budget", 3000)), 12000), min(int(r.get("limit", 10)), 20)); log.info("search %s %s", o["evidence"], o["stats"])      # never the words themselves
+                o = search(str(r["query"])[:300], str(r.get("question") or "")[:700], min(int(r.get("budget", 3000)), 12000), min(int(r.get("limit", 10)), 20), max(0, min(int(r.get("days") or 0), 3650)), bool(r.get("voices"))); log.info("search %s %s", o["evidence"], o["stats"])      # never the words themselves
             elif self.path == "/read":
                 us = [str(u) for u in r["urls"][:10]]; o = {"results": list(pool.map(lambda u: read(u, str(r.get("question") or "")[:700], bool(r.get("full"))), us))}
                 log.info("read %d of %d pages in %.1f s, %d of %d characters", sum("text" in x for x in o["results"]), len(us), time.time() - t, sum(len(x.get("text", "")) for x in o["results"]), sum(x.get("whole") or len(x.get("text", "")) for x in o["results"]))

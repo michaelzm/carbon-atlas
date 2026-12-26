@@ -33,6 +33,7 @@ Read this file, then only the component READMEs you need. Each component README 
 | `components/browser` | Shared Chromium the agent drives via CDP and the owner can take over; checkout locked by policy; login vault commands | approvals-freigabe |
 | `components/archive-paperless` | Paperless-ngx archive; `/archivan … /archivaus` photo intake over Signal with automatic stack splitting; PaddleOCR + Qwen4 validator; read-only archive tools | inference, embeddings, signal |
 | `components/home-assistant` | Home Assistant + Matter/Thread; heating schedule as helpers; agent admin plugin and handbook skill; watchdogs | hermes-core |
+| `components/self-check` | Weekly self-check: grades past chats with the local model, groups mistakes, proves a rule by replay before it is used | inference-ninfer, hermes-core, signal |
 | `components/backup` | Encrypted restic backup to iCloud Drive via rclone; restore procedure; backup watchdog | — |
 | `components/claude-relay` | Optional: talk to Claude Code on the box from Signal (`/claudean`, `/claudeaus`) | signal |
 | `components/sleep` | Suspend when idle, timer wakes (5 min day / 30 min night + cron jobs + HA time triggers), model loaded on demand through a gate on :8000; agent tool `wachplan` | inference-ninfer, signal, hermes-core |
@@ -45,7 +46,7 @@ Read this file, then only the component READMEs you need. Each component README 
 6. `memory-hindsight` → 7. `web-evidence`, `tts` → 8. `approvals-freigabe` → 9. `mail`, `browser` →
 10. `archive-paperless` → 11. `home-assistant` → 12. `backup` → 13. `claude-relay` (optional) →
 14. `sleep` (optional, last: it moves the model behind its gate; needs `sudo` once) → 15. `esp-wake` (optional) →
-16. `bookhawk` (optional).
+16. `bookhawk` (optional) → 17. `self-check` (optional, after some weeks of chats).
 
 Install folders differ from component names, because scripts and units refer to them. Each component
 README's "Files" table gives the exact target. Usual targets: `inference-ninfer` → `~/ninfer-all`,

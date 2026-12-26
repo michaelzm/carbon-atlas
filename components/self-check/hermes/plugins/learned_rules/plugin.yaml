@@ -1,0 +1,5 @@
+name: learned_rules
+kind: standalone
+version: 0.1.0
+description: Adds rules that the self-check has proven on past mistakes to every message
+author: local

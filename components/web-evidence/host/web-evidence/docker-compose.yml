@@ -2,7 +2,7 @@
 services:
   web-evidence:
     build: .
-    image: web-evidence:3
+    image: web-evidence:4
     container_name: web-evidence
     restart: unless-stopped
     read_only: true
@@ -14,6 +14,7 @@ services:
     environment:
       SEARXNG_URL: http://172.17.0.1:8888
       SOURCES: searxng,exa,parallel        # also possible: keenable; only searxng = no other service gets the search words
+      IDENTITY: chrome                      # how the page reader looks to websites; empty = says honestly that it is an assistant
       THREADS: "6"
       MALLOC_ARENA_MAX: "2"
       TZ: Europe/Berlin

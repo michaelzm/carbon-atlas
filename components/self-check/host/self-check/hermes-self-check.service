@@ -1,0 +1,7 @@
+[Unit]
+Description=the agent's weekly self-check
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -u %h/self-check/selfcheck.py run --days 8 --max 60
+TimeoutStartSec=2h
+Nice=10

@@ -89,7 +89,7 @@ def everything(raw: str) -> str:
     return "\n".join(keep)
 
 
-def read(ct: str, b: bytes, url: str, links: bool = False) -> dict:
+def read(ct: str, b: bytes, url: str, links: bool = False, talk: bool = False) -> dict:
     """{"title","date","text" (Markdown),"facts"} or {"error"}."""
     if "pdf" in ct or b[:5] == b"%PDF-":
         title, text = pdf(b)
@@ -101,11 +101,12 @@ def read(ct: str, b: bytes, url: str, links: bool = False) -> dict:
     if re.search(r"(?i)<(?:rss|feed|rdf)[\s>]", raw[:600]):                # a feed: every entry one paragraph
         t = [html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", x)))) for x in re.findall(r"(?is)<(?:item|entry)[\s>].*?</(?:item|entry)>", raw)]
         return {"title": "", "date": "", "facts": [], "text": "\n\n".join(re.sub(r"\s+", " ", x).strip() for x in t[:60])}
-    d = trafilatura.bare_extraction(b, url=url, include_tables=True, include_links=links, include_formatting=True, include_comments=False, favor_recall=True, with_metadata=True)
+    d = trafilatura.bare_extraction(b, url=url, include_tables=True, include_links=links, include_formatting=True, include_comments=talk, favor_recall=True, with_metadata=True)
     f, body = facts(raw); text = (d and d.text) or ""
     if len(body) > 1.5 * len(text): text = re.sub(r"<[^>]+>", " ", html.unescape(body))
     if (m := re.search(r'"shortDescription":("(?:[^"\\]|\\.)*")', raw)) and len(m.group(1)) > len(text):      # YouTube keeps the description as data
         text = json.loads(m.group(1))
+    if talk and d and d.comments: text += "\n\n" + d.comments              # in a forum the replies are the point
     if len(text) < 1500:
         try: full = everything(raw)
         except Exception: full = ""

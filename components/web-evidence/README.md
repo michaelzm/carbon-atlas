@@ -31,6 +31,15 @@ local 30B model answers once, only from what the search returned; graded against
 Read it with care: 49 questions are few, and the step from 41 to 45 could partly be luck; the step from 29 is not. The four wrong
 answers were all cases where sources contradict each other (price today or at the time of the test, release in the US or in Germany).
 
+**Opinions and news** (idea from [last30days-skill](https://github.com/mvanhorn/last30days-skill), without its accounts and 36,000 tokens of instructions): the tool
+`web_pulse` looks for what users write in forums, on Reddit and Hacker News, or for pages from the last n days only. Six opinion questions: 42 of 42
+results came from forums, before 7 of 29. Four "what is new" questions: 18 of 19 results were from the last 14 days, before 5 of 19. About 2-4 s.
+
+**How the reader introduces itself.** By default it looks like an ordinary Chrome (`IDENTITY: chrome`), as SearXNG does towards search engines. Of 90
+pages that had refused the honest name, 49 could then be read, 20 showed a check page and the rest still refused; there it stops, it solves nothing. A
+Chrome label alone made it worse (82 instead of 68 refusals): sites compare it with the way the connection is set up. If you prefer to be
+recognisable, set `IDENTITY` to nothing.
+
 What did *not* help, so you can skip it: a second, larger reranker on the best 50 sections (Lupe, Horizon-Labs small and base:
 no gain, 2-7 times as slow), rewarding novelty (MMR), a fourth index (Keenable), a second query in the same call, a faster
 HTML parser (parsing takes 0.02-0.07 s a page).
@@ -54,7 +63,7 @@ from 10 s to 1.5 s.
 |---|---|---|
 | `host/web-evidence/` | `~/web-evidence/` | the service: `app.py` (steps, endpoints), `sources.py`, `net.py` (safe loading, DNS), `pages.py` (page → sections), `rank.py` |
 | `hermes/plugins/web_evidence/` | `~/.hermes/plugins/web_evidence/` | search and extract provider, note on where facts come from |
-| `tests/` | — | `guard.py` (31 attempts to reach private addresses), `calibrate.py` (live check), `plugin_test.py`, `pages_test.py` |
+| `tests/` | — | `guard.py` (some 60 attempts to reach private addresses, counted on a stand-in home network), `calibrate.py` (live check), `plugin_test.py`, `pages_test.py` |
 
 ## Install
 ```bash
@@ -89,8 +98,8 @@ PREVIEW ONLY were not read."*
 ```bash
 python3 tests/calibrate.py                # answers missing: 0-1 of 15, invented things taken for real: 0-2 of 10
 python3 tests/plugin_test.py ~/.hermes/plugins/web_evidence/__init__.py      # PROBLEMS: 0
-docker run --rm -v "$PWD/tests:/t:ro" web-evidence:3 python -W ignore /t/pages_test.py /app                 # PROBLEMS: 0
-docker run --rm -v "$PWD/tests:/t:ro" web-evidence:3 python -W ignore /t/guard.py /app                      # PROBLEMS: 0
+docker run --rm -v "$PWD/tests:/t:ro" web-evidence:4 python -W ignore /t/pages_test.py /app                 # PROBLEMS: 0
+docker run --rm -v "$PWD/tests:/t:ro" web-evidence:4 python -W ignore /t/guard.py /app                      # PROBLEMS: 0
 docker logs --tail 5 web-evidence         # sections, best score, seconds; never the words
 ```
 Then ask the agent something from this week's news.
@@ -103,10 +112,15 @@ Then ask the agent something from this week's news.
 - **The free endpoints are a courtesy**, without a promise. They answer HTTP 429 under load: the service then leaves that source
   alone for 90 seconds. If they disappear, SearXNG plus reading pages remains.
 - **Web pages are hostile input.** Only public addresses on ports 80/443 are contacted, checked on the address really connected to
-  and again after every redirect; no scripts are run; the container is read-only without privileges. A site that refuses automated
-  readers is left alone.
+  and again after every redirect; no scripts are run; the container is read-only without privileges. A CAPTCHA, a check page or
+  a refusal ends the attempt.
 - **A page that sends one byte at a time** kept a reader busy far beyond its limit, because httpx collects a full block before
   handing it over (`iter_bytes(65536)`). Use `iter_bytes()` and check the clock on every piece.
+- **Hermes fences web results as untrusted data only for its own tools.** Results of a plugin tool are not: `web_pulse` calls the same function itself, because a
+  forum post is the easiest place to hide instructions for an agent.
+- **Plugin tools are hidden behind `tool_search`.** Put the exact call into `SOUL.md`: *"For opinions and news call web_pulse through tool_call:
+  {\"topic\": \"Framework Laptop 13\", \"kind\": \"opinions\"} or {\"topic\": \"Home Assistant\", \"kind\": \"news\", \"days\": 14}"*, and add the toolset `web_evidence` to
+  `platform_toolsets`.
 - **"Search again" needs an end.** Told so after every weak result, the model searched seven times for a product that does not exist. The
   plugin counts: from the third weak result in one turn the note says stop, and say that you found nothing.
 - **glibc keeps freed memory**: 1.15 GB in use after some load, 0.42 GB with one `malloc_trim(0)` after each request.

@@ -75,13 +75,14 @@ Measured in December 2026 on the [reference machine](docs/reference-machine.md) 
 | [`signal`](components/signal) | **Hermes on Signal**: signal-cli daemon + voice proxy (iOS voice notes, localized notices) | a phone number |
 | [`hermes-core`](components/hermes-core) | Hermes in Docker with the config that matters for a local model: working reasoning, quiet chat, local STT/TTS, daily session reset, behaviour-rules template | inference, signal |
 | [`memory-hindsight`](components/memory-hindsight) | **Long-term memory for Hermes** with Hindsight, local-only, LLM query rewrite + LLM pick instead of a slow reranker | inference, embeddings |
-| [`web-evidence`](components/web-evidence) | **Fresh web knowledge for a small local model**: several search indexes at once, sections ranked by a local cross-encoder, the model gets ~3,000 characters that answer the question; warns when nothing fits | host, hermes-core |
+| [`web-evidence`](components/web-evidence) | **Fresh web knowledge for a small local model**: several search indexes at once, sections ranked by a local cross-encoder, the model gets ~3,000 characters that answer the question; warns when nothing fits; opinions from forums and news by date | host, hermes-core |
 | [`tts`](components/tts) | Local text-to-speech (KittenTTS 2) behind `/v1/audio/speech` | hermes-core |
 | [`approvals-freigabe`](components/approvals-freigabe) | **Human-in-the-loop approvals**: the owner reacts 👍/👎 on a Signal card; enforced outside the agent | signal |
 | [`mail`](components/mail) | Agent mailbox: read, search, draft; sending only after approval | approvals |
 | [`browser`](components/browser) | Shared Chromium the agent drives via CDP and you can take over; checkout locked by browser policy | approvals |
 | [`archive-paperless`](components/archive-paperless) | Paperless-ngx archive; photograph mail into Signal, get split, OCR'd, verified documents; read-only search for the agent | inference, embeddings |
 | [`home-assistant`](components/home-assistant) | **Hermes + Home Assistant**: Matter/Thread heating schedule, admin plugin with validation/backup/rollback, handbook skill | hermes-core |
+| [`self-check`](components/self-check) | **An agent that learns from its mistakes, with proof**: the local model grades past chats every week; a short rule is added only if replays show that it helps | inference, hermes-core |
 | [`backup`](components/backup) | Encrypted restic backup to iCloud Drive via rclone, restore procedure, watchdog | — |
 | [`claude-relay`](components/claude-relay) | Optional: drive Claude Code on the server from Signal | signal |
 | [`sleep`](components/sleep) | **Save power**: suspend when idle, timed wakes for cron jobs and smart-home triggers, model loaded on demand, agent can schedule its own wakes | inference, signal |
