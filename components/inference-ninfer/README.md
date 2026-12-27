@@ -107,11 +107,13 @@ Both models stay on disk, one is loaded. Clients never change: they keep calling
 
 - **Muse understands and writes better.** Everyday German, blind: 26 of 40 votes, and at temperature 0.3 a quarter of Qwen4's language errors. Jobs on websites 20 of 20
   (Qwen4 16), agent jobs 15 of 15 (Qwen4 13).
-- **Qwen4 is faster at everything**: it reads a prompt 5 times and writes 2 to 4 times as fast. That matters for the hundreds of small requests helpers send, for book spines
+- **Qwen4 is faster at everything**: it reads a prompt 5 times (2.5 times since Muse runs with `--fast-prefill`) and writes 2 to 4 times as fast. That matters for the hundreds of small requests helpers send, for book spines
   and scanned letters (4 times as fast), and for the first answer after the model was unloaded (about 35 s sooner with a 40k prompt).
 - **Level:** strict grammar, mail, general knowledge, photos (with thinking), and finding facts in 60k, 120k and 200k tokens (16 of 16 each).
 - **Settings for Muse:** thinking `low` (`high` takes 5 times as long and got no better) and temperature 0.3 (the release's 1.0 lets English words into German).
 - For questions about photos leave thinking on with either model.
+- **`--fast-prefill`** (ninfer-all 2026-12-27.12 or newer) halves the wait for Muse's first word: 7.6 instead of 16.6 s for 20k new tokens. No loss in the benchmark.
+- **Basalt-Ampere** instead of ninfer-all for Muse? Equally fast and 5 GB less VRAM, but it ignores "thinking off", which every small helper call needs. Numbers in `bench/RESULTS.md`.
 
 So: Muse when the assistant's understanding and its German matter most and a few more seconds do not; Qwen4 for a snappy assistant or lots of photos and documents.
 

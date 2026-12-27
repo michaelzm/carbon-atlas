@@ -1,0 +1,7 @@
+[Unit]
+Description=Keep outside skills up to date
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/outside-skills/update.py run
+TimeoutStartSec=15min
+Nice=10

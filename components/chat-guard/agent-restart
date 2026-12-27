@@ -1,0 +1,11 @@
+#!/bin/bash
+# agent-restart [seconds]: restarts Hermes in a quiet moment (no message for 2 minutes, model idle) and loads SOUL.md anew. Shows no contents.
+S="$(dirname "$(readlink -f "$0")")/agent-status"
+for i in $(seq $(( ${1:-120} / 5 ))); do
+  q=$("$S" | grep -c "^chat .*quiet"); g=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -1)
+  if [ "$q" = 1 ] && [ "${g:-0}" -lt 20 ]; then
+    docker restart hermes >/dev/null; sleep 26; docker exec -u hermes hermes hermes sessions refresh-prompts >/dev/null 2>&1
+    echo "restarted $(date +%T)"; "$S" | grep -E "^(platforms|errors 15 min +hermes)"; exit 0
+  fi
+  sleep 5
+done; echo "still busy, not restarted"; exit 1

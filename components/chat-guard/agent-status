@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Is Hermes healthy? Shows states and counts only, never a word from chats, logs or memories."""
+import collections, json, os, re, sqlite3, subprocess, time
+H = os.path.expanduser("~/.hermes"); BOXES = ("hermes", "hindsight", "hindsight-db", "signal-cli", "signal-voiceproxy")
+run = lambda *a: subprocess.run(a, capture_output=True, text=True, timeout=30)
+for n in BOXES: print(f"{n:18}", run("docker", "inspect", n, "--format", "{{.State.Status}} since {{.State.StartedAt}} restarts {{.RestartCount}}").stdout.strip()[:80] or "missing")
+try:
+    d = json.load(open(f"{H}/gateway_state.json")); print("platforms         ", {k: v.get("state") for k, v in d.get("platforms", {}).items() if isinstance(v, dict)}, "| Hermes", d.get("code_version"))
+except Exception as x: print("gateway state not readable:", type(x).__name__)
+def quiet() -> int:                                                                                     # seconds since the last message: only its time is read
+    c = sqlite3.connect(f"file:{H}/state.db?mode=ro", uri=True, timeout=10); return int(time.time() - (c.execute("select max(timestamp) from messages").fetchone()[0] or 0))
+try: print("chat              ", "going on" if quiet() < 120 else "quiet")
+except Exception as x: print("chat               unknown:", type(x).__name__)
+for n in BOXES:                                                                                         # kinds of errors and where in a plugin, never the message
+    if n in ("hindsight-db", "signal-voiceproxy"): continue
+    r = run("docker", "logs", "--since", "15m", n); t = r.stdout + r.stderr; e = collections.Counter(re.findall(r"^(?:[\w.]+\.)?([A-Z]\w*(?:Error|Exception|Timeout))\b", t, re.M)); f = collections.Counter(re.findall(r'File "[^"]*?/(plugins/[\w/-]+\.py)", line (\d+)', t))
+    print(f"errors 15 min      {n}: {sum(e.values())}", dict(e.most_common(4)) or "", [f"{a}:{b}" for (a, b), _ in f.most_common(3)] or "")

@@ -76,6 +76,8 @@ Do not save one-off requests, moods, passwords, codes or other secrets.
 Only files inside /opt/data/cache/ can be delivered. Copy the file there first (images -> /opt/data/cache/
 screenshots/, other files -> /opt/data/cache/documents/), then put MEDIA:<that path> on its own line. Never
 claim you sent a file unless you did this.
+HTML pages, charts, dashboards, checklists: always load the skill first with skill_view(name="pages-and-charts") and follow it,
+including its check. (only with components/outside-skills)
 
 ## Elevated permissions (Freigabe)
 - Some things need <OWNER_NAME>'s OK (placing an order; sending an email goes the same way via mail_send).

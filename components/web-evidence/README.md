@@ -35,6 +35,11 @@ answers were all cases where sources contradict each other (price today or at th
 `web_pulse` looks for what users write in forums, on Reddit and Hacker News, or for pages from the last n days only. Six opinion questions: 42 of 42
 results came from forums, before 7 of 29. Four "what is new" questions: 18 of 19 results were from the last 14 days, before 5 of 19. About 2-4 s.
 
+**Reddit, without a check page.** Reddit shows automated readers a "prove your humanity" page, and its feeds ended in November 2026. The free fetch tool of Parallel
+reads a thread for us; the trick is Reddit's own short address (`redd.it/<id>`), because the long one mostly brings only the post. `reddit.py` cuts the result down to post
+and comments with author, age and votes. 10 of 11 threads came with comments, in 5-20 s, so it runs only when a thread is to be read, never during a search. Long threads
+bring the top comments only, and Parallel learns which thread you read. The same tool is the third way for any page that neither the reader nor Exa can open.
+
 **How the reader introduces itself.** By default it looks like an ordinary Chrome (`IDENTITY: chrome`), as SearXNG does towards search engines. Of 90
 pages that had refused the honest name, 49 could then be read, 20 showed a check page and the rest still refused; there it stops, it solves nothing. A
 Chrome label alone made it worse (82 instead of 68 refusals): sites compare it with the way the connection is set up. If you prefer to be
@@ -61,9 +66,9 @@ from 10 s to 1.5 s.
 ## Files
 | Repo path | Install to | Notes |
 |---|---|---|
-| `host/web-evidence/` | `~/web-evidence/` | the service: `app.py` (steps, endpoints), `sources.py`, `net.py` (safe loading, DNS), `pages.py` (page → sections), `rank.py` |
+| `host/web-evidence/` | `~/web-evidence/` | the service: `app.py` (steps, endpoints), `sources.py`, `net.py` (safe loading, DNS), `pages.py` (page → sections), `rank.py`, `reddit.py` (threads with comments) |
 | `hermes/plugins/web_evidence/` | `~/.hermes/plugins/web_evidence/` | search and extract provider, note on where facts come from |
-| `tests/` | — | `guard.py` (some 60 attempts to reach private addresses, counted on a stand-in home network), `calibrate.py` (live check), `plugin_test.py`, `pages_test.py` |
+| `tests/` | — | `guard.py` (some 60 attempts to reach private addresses, counted on a stand-in home network), `calibrate.py` (live check), `plugin_test.py`, `pages_test.py`, `reddit_test.py` |
 
 ## Install
 ```bash
@@ -82,14 +87,14 @@ web:
 ```
 Restart Hermes. For the persona file (`SOUL.md`), one rule is enough: *"web_search already reads the pages. If the passages marked
 FROM THE PAGE answer the question, answer. Read a page with web_extract when something is open or sources disagree. Results marked
-PREVIEW ONLY were not read."*
+PREVIEW ONLY were not read. Read a Reddit thread with web_extract, never in the browser."*
 
 ## Configuration
 - `SOURCES` in `docker-compose.yml`: who gets the search words. `searxng,exa,parallel` is the default; `searxng` alone keeps them
   with your own instance (and the engines it asks) but costs accuracy: 38 instead of 47 of 49 tuning questions right.
 - `SURE` / `WEAK` (4.5 / 3.0): below `SURE` pages are read as well, below `WEAK` the model is told that nothing fits. Check with
   `tests/calibrate.py` after changing the ranking model.
-- API: `POST /search {"query", "question", "budget", "limit"}` and `POST /read {"urls", "question", "full"}`. A long page comes back
+- API: `POST /search {"query", "question", "budget", "limit"}` and `POST /read {"urls", "question", "full", "other"}` (`other`: let Parallel read it). A long page comes back
   as the sections that fit the question plus its other headings; `#full` at the end of an address gives the whole page.
 - The plugin also adds a note per message: say whether an answer comes from the web, from memory or from general knowledge, plus a
   15-day calendar (models miscount weekdays). The example phrases are German; translate `ORIGIN` and `SAY`.
@@ -98,8 +103,9 @@ PREVIEW ONLY were not read."*
 ```bash
 python3 tests/calibrate.py                # answers missing: 0-1 of 15, invented things taken for real: 0-2 of 10
 python3 tests/plugin_test.py ~/.hermes/plugins/web_evidence/__init__.py      # PROBLEMS: 0
-docker run --rm -v "$PWD/tests:/t:ro" web-evidence:4 python -W ignore /t/pages_test.py /app                 # PROBLEMS: 0
-docker run --rm -v "$PWD/tests:/t:ro" web-evidence:4 python -W ignore /t/guard.py /app                      # PROBLEMS: 0
+docker run --rm -v "$PWD/tests:/t:ro" web-evidence:5 python -W ignore /t/pages_test.py /app                 # PROBLEMS: 0
+docker run --rm -v "$PWD/tests:/t:ro" web-evidence:5 python -W ignore /t/reddit_test.py /app                # PROBLEMS: 0
+docker run --rm -v "$PWD/tests:/t:ro" web-evidence:5 python -W ignore /t/guard.py /app                      # PROBLEMS: 0
 docker logs --tail 5 web-evidence         # sections, best score, seconds; never the words
 ```
 Then ask the agent something from this week's news.

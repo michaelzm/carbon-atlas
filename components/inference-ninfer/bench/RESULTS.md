@@ -61,6 +61,23 @@ thinking pays off with both models. With it they read equally well, and Qwen4 ne
 
 Small samples: a difference of one or two tasks means nothing. The German result is consistent across both judges and all three Muse settings.
 
+### Muse: ninfer-all with `--fast-prefill`, and Basalt-Ampere (2026-12-27)
+
+Same NVFP4 weights, int8 KV cache, 2 x 262k context, same card.
+
+| | ninfer-all 2026-12-24.5 | **ninfer-all 2026-12-27.12, `--fast-prefill`** | Basalt-Ampere (built from source, 26 Dec) |
+|---|---|---|---|
+| First word after about 5k / 20k / 60k new tokens | 4.1 / 16.6 / 50.8 s | **2.0 / 7.6 / 24.0 s** | 1.9 / 8.3 / 23.8 s |
+| Writing German / code, tok/s | 79-97 / 110 | 83-100 / 121 | 74-92 / 119 |
+| First word about a photo | 2.1 s | **1.4 s** | 5.4 s |
+| Tool calls / agent jobs / mailbox / websites | 52 of 52 / 15 of 15 / 18 of 20 / 10 of 10 | 52 of 52 / 15 of 15 / 18 of 20 / 10 of 10 | 52 of 52 / 15 of 15 / 19 of 20 / 10 of 10 |
+| … seconds per website job | 14.0 | **8.0** | 9.7 |
+| 16 questions about ~60k tokens | 16 | 16 | not run |
+| VRAM | | | **about 5 GB less** (18.6 GB) |
+| Obeys "thinking off" for Muse | yes | yes | **no** (`enable_thinking: false` and `reasoning_effort: none` are ignored) |
+
+The last line decided it: memory, mail and archive send hundreds of small requests with thinking off. If you only chat and need the 5 GB for something else, Basalt-Ampere is a good choice.
+
 ### Understanding, German and long context (second round, 2026-12-24)
 
 More German, mail, websites and knowledge, and contexts up to 200k tokens. The tasks are in [`suite/`](suite) (`--parts new`) and stay fixed for later models.

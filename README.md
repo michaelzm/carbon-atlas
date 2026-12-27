@@ -5,7 +5,7 @@ running 100 % locally:** a local LLM (Qwen4-35B-A3B) on a single RTX 3090 with 2
 that actually recalls the right thing, Signal as the chat app, voice in and out, a document archive, smart-home
 control, human approval for risky actions, web search that hands the model the right sections instead of links, and a box that
 sleeps when idle and wakes in seconds when you text it. No cloud model, no accounts with AI services: your chats, documents and
-memories stay on the machine. Only what you look up goes out: the search words, never the whole question.
+memories stay on the machine, and a guard keeps cloud coding agents from reading them while they fix something. Only what you look up goes out: the search words, never the whole question.
 
 Every improvement is a small, documented, reversible component with an install guide, a verify step and a
 rollback. The repo is **written for AI coding agents first**: hand it to Claude Code, Codex, OpenCode or Hermes
@@ -41,6 +41,7 @@ itself and say what you want.
   personal assistant with tool calls, vision and long context.
 - You want to talk to your agent over **Signal** (end-to-end encrypted) instead of a cloud messenger.
 - You want an agent that can act — mail, shopping, smart home — **without being able to approve its own actions**.
+- You let **Claude Code, Codex or opencode** look after the box, but your private chats are none of their business.
 - You care about **power consumption** of an always-on AI server.
 
 Each component also works on its own: take only the memory fix, only the sleep controller, only the inference
@@ -61,6 +62,9 @@ Measured in December 2026 on the [reference machine](docs/reference-machine.md) 
 | **Embeddings** | Qwen3-Embedding-0.6B → harrier-oss-v1-0.6b on the CPU | MTEB multilingual 64.3 → **69.0**, one model shared by memory and archive |
 | **Voice** | local Whisper turbo (STT) + KittenTTS 2 (TTS), CPU only | voice notes in and out, no cloud; iOS-playable replies via a small proxy |
 | **Idle power** | [sleep controller](components/sleep) + [ESP32 wake listener](components/esp-wake) | box suspended whenever idle; a Signal message wakes it in **~4 s**, answer in ~75 s including a cold model load |
+| **Privacy from coding agents** | [chat-guard](components/chat-guard): a guard before every tool call, owned by the administrator | 106 ways to get at chats and memory refused, 51 kinds of ordinary work still possible, 22 ms a call; its limits are described |
+| **Pages and charts** | [outside-skills](components/outside-skills): design skills that update themselves, a chart tool that calculates, a check like the phone's preview | before, 6 of 6 test pages lost their chart in a preview without scripts and one had a wrong total; afterwards 4 of 4 passed the check, 50-85 s each |
+| **Second model, faster** | Muse Glimmer 1.5 with [`--fast-prefill`](components/inference-ninfer/bench/RESULTS.md) | first word after 20k new tokens **16.6 → 7.6 s**, benchmark unchanged |
 | **Safety** | host-side approvals over Signal reactions | sending mail and shop checkout only after the owner's 👍; the agent cannot approve itself |
 | **Paper archive** | photos over Signal → stack splitting → PaddleOCR + Qwen4 check → Paperless-ngx | 42 photos → 20–21 documents; uncertain pages tagged for review instead of filed wrong |
 | **Home library** | [BookHawk](https://github.com/michaelzm/bookhawk): box detectors (YOLO + SAM) → Qwen4 reading full-resolution shelf pieces, matched letter by letter against library catalogues | 316 spines on four phone photos: **255 right, 0 wrong**, 54 turned into a question by picture instead of a guess, 7 unreadable for a human too; 2–5 min a photo; "do I own anything by X?" answered in ~13 s; the whole library as one file for the phone |
@@ -82,6 +86,8 @@ Measured in December 2026 on the [reference machine](docs/reference-machine.md) 
 | [`browser`](components/browser) | Shared Chromium the agent drives via CDP and you can take over; checkout locked by browser policy | approvals |
 | [`archive-paperless`](components/archive-paperless) | Paperless-ngx archive; photograph mail into Signal, get split, OCR'd, verified documents; read-only search for the agent | inference, embeddings |
 | [`home-assistant`](components/home-assistant) | **Hermes + Home Assistant**: Matter/Thread heating schedule, admin plugin with validation/backup/rollback, handbook skill | hermes-core |
+| [`chat-guard`](components/chat-guard) | **Private means private**: Claude Code, opencode and Codex cannot read chats, logs or memory, not even for debugging; health and restart tools without contents | hermes-core |
+| [`outside-skills`](components/outside-skills) | **Skills that maintain themselves**: Anthropic's and UI/UX Pro Max, 3 days waiting time and a scan before every update; own skill for good-looking pages and charts on the phone | hermes-core, browser |
 | [`self-check`](components/self-check) | **An agent that learns from its mistakes, with proof**: the local model grades past chats every week; a short rule is added only if replays show that it helps | inference, hermes-core |
 | [`backup`](components/backup) | Encrypted restic backup to iCloud Drive via rclone, restore procedure, watchdog | — |
 | [`claude-relay`](components/claude-relay) | Optional: drive Claude Code on the server from Signal | signal |
@@ -133,7 +139,7 @@ then install the matching components in order, run each Verify section and show 
 
 Fresh machine install order: `host` → `inference-ninfer` → `embeddings` → `signal` → `hermes-core` →
 `memory-hindsight` → `web-evidence` → `tts` → `approvals-freigabe` → `mail`, `browser` → `archive-paperless` → `home-assistant`
-→ `backup` → `claude-relay` → `sleep` → `esp-wake` → `bookhawk`.
+→ `backup` → `claude-relay` → `sleep` → `esp-wake` → `bookhawk` → `outside-skills` → `self-check` → `chat-guard`.
 
 ## FAQ
 
@@ -170,6 +176,15 @@ makes voice replies playable on iOS ([signal](components/signal)).
 Gate the action outside the agent's container. The agent can only create a request; a host service shows it
 on Signal and acts only after the owner's 👍 ([approvals-freigabe](components/approvals-freigabe),
 [mail](components/mail), [browser](components/browser)).
+
+**Claude Code maintains my server. How do I keep it from reading my private chats?**
+Telling it is not enough: the quickest way to debug an agent is to read its logs. [chat-guard](components/chat-guard) is asked before
+every tool call, refuses files, databases, containers and scripts that lead to chats or memory, and belongs to the administrator.
+Instead there are tools that show whether everything is healthy without a single word of the contents. The README also says what it cannot stop.
+
+**Can Hermes use Claude skills (SKILL.md) from GitHub, and are updates safe?**
+Yes, the format is the same. [outside-skills](components/outside-skills) fetches chosen skills, lets every new version wait three
+days, scans it and refuses it if a program suddenly wants to go online. The agent can read the skills but not change them.
 
 **My AI server is idle 99 % of the time. How do I cut its power draw without missing messages?**
 [sleep](components/sleep) suspends the box when idle, wakes it on a timer and before scheduled jobs, and loads

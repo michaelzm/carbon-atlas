@@ -47,8 +47,8 @@ GERMAN = re.compile(r"(?i)[äöüß]|\b(?:der|die|das|und|für|mit|erfahrung\w*|
 since = lambda days: (dt.date.today() - dt.timedelta(days)).isoformat()
 
 
-def _mcp(url: str, tool: str, args: dict) -> str:
-    r = _c.post(url, json={"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": args}}, headers={"Accept": "application/json, text/event-stream"})
+def _mcp(url: str, tool: str, args: dict, wait: float = 6.0) -> str:
+    r = _c.post(url, timeout=wait, json={"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": args}}, headers={"Accept": "application/json, text/event-stream"})
     if r.status_code != 200: raise RuntimeError(f"HTTP {r.status_code}")
     body = r.content.decode("utf-8", "replace"); parts = [body] if body.lstrip().startswith("{") else [l[6:] for l in re.split(r"\r\n|\r|\n", body) if l.startswith("data: ")]
     for p in parts:
@@ -73,6 +73,12 @@ def parallel(q: str, days: int = 0, voices: bool = False) -> list[dict]:
     goal = (f"First-hand opinions and experiences of users about: {q}. Prefer forum threads and Reddit over shops and articles." if voices else q) + (f" Only pages published after {since(days)}." if days else "")
     d = json.loads(_mcp("https://search.parallel.ai/mcp", "web_search", {"objective": goal, "search_queries": [f"{q} site:reddit.com", f"{q} forum"] if voices else [q], "session_id": _session}))
     return [hit(r.get("url"), r.get("title"), "\n...\n".join(r.get("excerpts") or []), r.get("publish_date"), "parallel") for r in d.get("results") or [] if r.get("url")]
+
+
+def parallel_read(url: str, goal: str, wait: float = 25.0) -> str:
+    """A page as Parallel reads it (Markdown); for pages that our own reader cannot open."""
+    d = json.loads(_mcp("https://search.parallel.ai/mcp", "web_fetch", {"urls": [url], "objective": goal, "full_content": True, "session_id": uuid.uuid4().hex}, wait))
+    x = (d.get("results") or [{}])[0]; return x.get("full_content") or "\n\n".join(x.get("excerpts") or [])
 
 
 def keenable(q: str, days: int = 0, voices: bool = False) -> list[dict]:

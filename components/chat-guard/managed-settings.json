@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(~/.hermes/state.db*)", "Read(~/.hermes/response_store.db*)", "Read(~/.hermes/sessions/**)", "Read(~/.hermes/logs/**)", "Read(~/.hermes/memories/**)",
+      "Read(~/.hermes/hindsight/**)", "Read(~/.hermes/workspace/**)", "Read(~/.hermes/cache/**)", "Read(~/.hermes/backups/**)", "Read(~/signal/data/**)", "Read(~/signal/outbox/**)", "Read(~/hindsight/.env)",
+      "Bash(docker logs *hermes*)", "Bash(docker logs *hindsight*)", "Bash(docker logs *signal-*)", "Bash(docker exec *hindsight*)", "Bash(docker exec *signal-*)",
+      "Bash(docker cp *hermes*)", "Bash(docker cp *hindsight*)", "Bash(docker cp *signal-*)", "Bash(docker attach *)", "Bash(docker export *)", "Bash(docker commit *)"
+    ]
+  },
+  "hooks": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "/usr/bin/python3 -I /usr/local/lib/chat-guard/guard.py", "timeout": 20}]}]}
+}

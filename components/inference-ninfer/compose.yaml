@@ -88,7 +88,7 @@ services:
       options: {max-size: "50m", max-file: "3"}
 
   muse:                                     # Muse Glimmer 1.5 30B (Meta, dense) as the alternative to Qwen4; never both at once:
-    image: ghcr.io/iamwavecut/ninfer-all@sha256:e1735eb58bd1ca0c2780e16eab927522f1c0de7156c9fe467ca9f816df58cf5e   # same host port on purpose. Switch with ~/ninfer-all/use-model muse | qwen4
+    image: ghcr.io/iamwavecut/ninfer-all@sha256:02850ee5ebe80fb1969fa1d8124af3f07cb5409a8cc747babd691b116821e8d4   # 2026-12-27.12, needed for --fast-prefill; same host port on purpose. Switch with ~/ninfer-all/use-model muse | qwen4
     container_name: ninfer-muse
     profiles: ["muse"]                      # "docker compose up" alone never starts it
     command:
@@ -107,6 +107,7 @@ services:
       - "262144"                            # the model itself can do 1,048,576; this is what fits twice beside the weights
       - --kv-dtype
       - "int8"                              # 6.7 KiB a token instead of 13: two full contexts fit beside the weights
+      - --fast-prefill                      # reads prompts twice as fast, no loss found in the benchmark (bench/RESULTS.md)
       - --vision
       - --vision-residency
       - "overlay"
@@ -116,7 +117,7 @@ services:
       - "0.3"                               # the release's 1.0 let English words and odd compounds into German text (bench/RESULTS.md)
       - --structured-output
       - --host-cache-mib
-      - "8192"                              # prompts are read ~6x slower than by Qwen4: keep more of them (no n-gram table in RAM here)
+      - "8192"                              # prompts are read ~2.5x slower than by Qwen4: keep more of them (no n-gram table in RAM here)
     ports:
       - "127.0.0.1:8010:8000"
     volumes:

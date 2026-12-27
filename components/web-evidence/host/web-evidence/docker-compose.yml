@@ -2,7 +2,7 @@
 services:
   web-evidence:
     build: .
-    image: web-evidence:4
+    image: web-evidence:5
     container_name: web-evidence
     restart: unless-stopped
     read_only: true

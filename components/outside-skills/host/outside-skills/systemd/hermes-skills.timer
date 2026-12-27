@@ -1,0 +1,8 @@
+[Unit]
+Description=Keep outside skills up to date, daily
+[Timer]
+OnCalendar=*-*-* 11:20
+RandomizedDelaySec=10min
+Persistent=true
+[Install]
+WantedBy=timers.target

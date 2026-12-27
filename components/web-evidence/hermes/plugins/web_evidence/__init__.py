@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import random
+import re
 import urllib.request
 from zoneinfo import ZoneInfo
 
@@ -17,6 +18,7 @@ from plugins.web.searxng.provider import SearXNGWebSearchProvider
 logger = logging.getLogger("hermes_plugins.web_evidence")
 ENOUGH = 3
 SHORT = 600       # characters
+REDDIT = re.compile(r"https?://(?:[\w-]+\.)?(?:reddit\.com|redd\.it)/", re.I)
 SERVICE = os.environ.get("WEB_EVIDENCE_URL", "http://host.docker.internal:8102")
 _asked: dict[str, str] = {}         # session -> what the person asked in this turn
 _for_query: dict[str, str] = {}     # search words -> that question (the search itself is not told which session it belongs to)
@@ -83,12 +85,12 @@ class WebEvidence(BaseWebSearchProvider):
         """Long pages: outline plus the sections that matter for the question. An address with #full gives the whole page."""
         body = {"urls": [u.split("#full")[0] for u in urls], "full": any("#full" in u for u in urls), "question": next((q for u in urls if (q := _asked_by(_for_url, u))), "")}
         try:
-            pages = dict(zip(urls, _service("/read", body, 40)["results"]))
+            pages = dict(zip(urls, _service("/read", body, 55)["results"]))
         except Exception as e:  # noqa: BLE001
             logger.warning("web-evidence: %s, asking Exa", e)
             pages = {}
         got = {u: len(pages.get(u, {}).get("text") or "") for u in urls}
-        rest = [u for u in urls if got[u] < SHORT]                       # nothing, or so little that the page probably needs scripts
+        rest = [u for u in urls if got[u] < SHORT and not (got[u] and "/comments/" in u)]                       # nothing, or so little that the page probably needs scripts
         second = {}
         if rest:
             try:
@@ -97,6 +99,14 @@ class WebEvidence(BaseWebSearchProvider):
                 second = dict(zip(rest, answer)) if len(answer) == len(rest) else {d.get("url"): d for d in answer}
             except Exception as e:  # noqa: BLE001
                 logger.warning("Exa: %s", e)
+        rest = [u for u in rest if len((second.get(u) or {}).get("content") or "") < SHORT and not REDDIT.search(u)]
+        if rest:                                                         # third way: Parallel, slower (5-20 s), opens what the other two cannot
+            try:
+                for u, x in zip(rest, _service("/read", {**body, "urls": [u.split("#full")[0] for u in rest], "other": True}, 40)["results"]):
+                    if len(x.get("text") or "") > max(got[u], len((second.get(u) or {}).get("content") or "")):
+                        pages[u], got[u] = x, 10**6
+            except Exception as e:  # noqa: BLE001
+                logger.warning("Parallel: %s", e)
         out = []
         for u in urls:
             p, s = pages.get(u, {}), second.get(u) or {}
@@ -109,6 +119,9 @@ class WebEvidence(BaseWebSearchProvider):
             elif s.get("content"):
                 out.append(s)
             else:
+                if REDDIT.search(u):
+                    out.append(page_error(u, "This Reddit thread cannot be read at the moment. Say so and offer to try again in a few minutes. Do not open it in the browser and do not ask for a check there."))
+                    continue
                 out.append(page_error(u, f"{p.get('error') or s.get('error') or 'not readable'}. Do not guess what the page says; try another result, or the browser if this page matters."))
         return out
 

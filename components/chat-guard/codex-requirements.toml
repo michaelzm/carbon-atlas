@@ -1,0 +1,3 @@
+# Codex: chats and memory of Hermes (chat-guard) are never readable; the docker socket is closed too, because docker can read everything
+[permissions.filesystem]
+deny_read = ["~/.hermes/state.db*", "~/.hermes/response_store.db*", "~/.hermes/sessions", "~/.hermes/logs", "~/.hermes/memories", "~/.hermes/hindsight", "~/.hermes/workspace", "~/.hermes/cache", "~/.hermes/backups", "~/signal/data", "~/signal/outbox", "~/signal/secrets.env", "~/hindsight/.env", "/var/run/docker.sock"]

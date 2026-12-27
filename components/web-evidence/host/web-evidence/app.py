@@ -5,12 +5,12 @@ POST /search {"query": search words, "question": what the person asked (stays on
     1. asks all sources at once and ranks their excerpts                        (about 1-2 s, enough for most questions)
     2. evidence weak? reads the most promising pages itself, up to 14 at once   (1-2 s more)
     3. still weak? says so, so that the model searches again in other words instead of guessing
-POST /read {"urls": [...], "question": ..., "full": false}
+POST /read {"urls": [...], "question": ..., "full": false, "other": true = let Parallel read it}
     the pages as Markdown; of a long page only its outline and the sections that matter for the question"""
 import concurrent.futures as cf, copy, ctypes, json, logging, os, re, sys, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import net, pages, rank, sources
+import net, pages, rank, reddit, sources
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s"); log = logging.getLogger("web-evidence"); logging.getLogger("httpx").setLevel(logging.WARNING)
 USE = [s for s in os.environ.get("SOURCES", "searxng,exa,parallel").split(",") if s in sources.ALL]
@@ -62,6 +62,10 @@ def page(u: str, wait: float = 5.0, links: bool = False) -> dict:
     """Kept for 30 minutes: a search is often followed by reading the same page."""
     k = f"{links} {u}"; hit = cache.get(k)
     if hit and time.time() - hit[0] < 1800: return hit[1]
+    if reddit.is_thread(u):                                              # takes 5-20 s: only when somebody wants to read it, not during a search
+        out = reddit.read(u, 42) if wait >= 10 else {"error": "Reddit threads are read one at a time"}
+        if out.get("comments"): cache[k] = (time.time(), out)
+        return out
     try: ct, b, _ = net.fetch(u, wait); out = pages.read(ct, b, u, links, bool(sources.COMMUNITY.search(u)))
     except Exception as x: return {"error": str(x)[:160] or type(x).__name__}
     if len(cache) > 150:
@@ -165,8 +169,15 @@ def search(q: str, question: str = "", budget: int = 3000, limit: int = 10, days
 WHOLE = re.compile(r"(?i)zusammenfass|fass\w*\b.{0,60}\bzusammen|\b(?:summar|überblick|worum geht|übersetz|translat|tl;?dr|komplett|vollständig|ganze[ns]?\b|entire|whole)")
 
 
-def read(u: str, question: str, full: bool, budget: int = 5000) -> dict:
-    g = page(u, 12, True)
+def other_way(u: str) -> dict:
+    """A page our own reader cannot open, as Parallel reads it."""
+    try: s = sources.parallel_read(u, "The complete text of the page", 25)
+    except Exception as x: return {"error": str(x)[:120]}
+    return {"title": "", "date": "", "facts": [], "text": s} if len(s) >= 200 else {"error": "not readable"}
+
+
+def read(u: str, question: str, full: bool, budget: int = 5000, other: bool = False) -> dict:
+    g = other_way(u) if other and not reddit.is_thread(u) else page(u, 12, True)
     if "text" not in g or full or not question or WHOLE.search(question) or len(g["text"]) <= budget * 1.6: return {"url": u, **g}
     secs = pages.sections(g["text"]); D = [f'{g["title"]} > {h}\n{s}' for h, s in secs]; b = rank.bm25(question, D); look = sorted(range(len(D)), key=lambda i: -b[i])[:80]; m = dict(zip(look, rank.model(question, [D[i] for i in look])))
     top = max(m.values())                                                # measured: real questions 0.6 to 6.3, "read this for me" -4.6 to -7.8
@@ -198,7 +209,7 @@ class H(BaseHTTPRequestHandler):
             if self.path == "/search":
                 o = search(str(r["query"])[:300], str(r.get("question") or "")[:700], min(int(r.get("budget", 3000)), 12000), min(int(r.get("limit", 10)), 20), max(0, min(int(r.get("days") or 0), 3650)), bool(r.get("voices"))); log.info("search %s %s", o["evidence"], o["stats"])      # never the words themselves
             elif self.path == "/read":
-                us = [str(u) for u in r["urls"][:10]]; o = {"results": list(pool.map(lambda u: read(u, str(r.get("question") or "")[:700], bool(r.get("full"))), us))}
+                us = [str(u) for u in r["urls"][:10]]; o = {"results": list(pool.map(lambda u: read(u, str(r.get("question") or "")[:700], bool(r.get("full")), other=bool(r.get("other"))), us))}
                 log.info("read %d of %d pages in %.1f s, %d of %d characters", sum("text" in x for x in o["results"]), len(us), time.time() - t, sum(len(x.get("text", "")) for x in o["results"]), sum(x.get("whole") or len(x.get("text", "")) for x in o["results"]))
             else: return self.send(404, {"error": "unknown"})
             self.send(200, o)
