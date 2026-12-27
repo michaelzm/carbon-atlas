@@ -1,0 +1,77 @@
+# carbon-twin
+
+> An agent that writes like you: it learns your words, slang, rhythm and way of reacting from your chats, tests itself every
+> day and forgets what you no longer do. Lives in its own repository:
+> **[michaelzm/carbon-twin](https://github.com/michaelzm/carbon-twin)**.
+
+## Why
+`writing-style` stops the agent from sounding like AI. It still sounds like nobody in particular. Carbon Twin goes one step further
+and makes it sound like its owner, the way memory works: everything is learned from the chat and loaded by itself.
+
+Asking a model to "describe my style" gives a nice text that is half wrong and never corrected. Here every trait is a **bet on the next
+messages**: if it keeps showing up it stays, if not it is forgotten. An "average person" version of every message, written by the
+model, shows what is typical and what everybody does.
+
+Measured with Muse Glimmer 1.5 on twelve strangers from an open chat dataset (WildChat-1M, 48 to 168 messages each):
+
+| Question | Result |
+|---|---|
+| Average texts rewritten by the twin (0 % = average person, 100 % = the person) | median **99 %** in 36 tests |
+| Facts lost in replies | **0 of 192** |
+| Whose twin wrote this? | a classifier that counts look and words: 111 of 144 right; a model as a blind judge: 44 of 72, little better than guessing |
+| Time | 0.1 s before the first reply of a chat, 5 to 18 ms before later ones; 10 to 20 s of model time per round of learning, once a day |
+
+## Depends on
+- `hermes-core`, Hermes 1.0.3 or newer.
+- `inference-ninfer`: any model that Hermes can use and that answers in JSON. No second model, no embeddings, no extra service.
+- `signal`: that is where it learns by default. Other chat platforms work too (setting `platforms`).
+- `writing-style` is a good base below it: the card of the twin wins where the two differ.
+
+## Files
+None here. Everything is in the Carbon Twin repository, which is the plugin.
+
+## Install
+```bash
+docker exec -u hermes hermes hermes plugins install michaelzm/carbon-twin --enable
+```
+With `chat-guard` a coding agent cannot run commands inside the Hermes container. Then on the host:
+```bash
+git clone https://github.com/michaelzm/carbon-twin.git ~/.hermes/plugins/carbon-twin
+```
+and add it in `~/.hermes/config.yaml`:
+```yaml
+plugins:
+  enabled:
+    - carbon-twin
+  entries:
+    carbon-twin:
+      settings:
+        language: de               # language of /twin and of the learned traits: auto, en, de
+        platforms: [signal]        # where it learns and writes
+```
+Restart Hermes (`~/chat-guard/agent-restart` waits for a quiet moment).
+
+## Configuration
+- `quiet_minutes` (3): how long the chat has to be quiet before it learns.
+- `read_archive` (true): at the first start it reads up to 700 of the owner's older direct messages from Hermes' own archive.
+- `/twin light` keeps normal capitals and end marks and only takes over wording and manner, `/twin off` stops it but keeps learning.
+
+## Verify
+```bash
+cd ~/.hermes/plugins/carbon-twin && python3 tests/test_twin.py        # PROBLEMS: 0 (made-up people, no model needed)
+```
+The owner sends `/twin`: an answer comes at once and without the model. Send one message, leave the chat alone for a few minutes, send
+`/twin` again: it shows how many messages it learned from, the look and the words.
+
+## Rollback
+`/twin off`, or `hermes plugins disable carbon-twin` and restart. `/twin delete yes` deletes everything it has learned about a person.
+
+## Gotchas
+- **Ways of asking are not ways of answering.** People mostly ask an assistant for things, so "did you" and "can you" became favourite words,
+  and one twin claimed that the owner had skipped a backup folder. Since then new expressions are sorted first: a manner of speaking may appear in answers, a way of asking may not.
+- **How somebody argues and reacts takes weeks.** Look and words are there after the first rounds. Of 131 proposed ways only two had proven themselves after 48 to 168 messages.
+- **The profile is as private as the chats.** It lies in `~/.hermes/plugin-data`, which `chat-guard` keeps coding agents out of. Ask the owner for the output of `/twin` instead.
+  The nightly `backup` contains it, encrypted.
+- **Voice notes** count for words and ways only: their capitals and commas come from the speech recogniser. Answers to voice notes keep normal spelling because they may be read aloud.
+- `self-check` does not work against it: it grades wrong language and far too long answers, not slang or small letters.
+- With `sleep`: the calls to the model count as activity, so the box does not suspend in the middle of a round.

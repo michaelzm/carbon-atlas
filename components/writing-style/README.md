@@ -62,6 +62,7 @@ Then the owner sends `/new`: a running chat keeps its old rules.
 ## Configuration
 - **A sentence still sounds wrong?** Add a short rule or a before/after pair from another topic, then run the test. Pairs work
   better than long lists of forbidden words.
+- **It should sound like you, not only natural?** `carbon-twin` learns that from your own messages and goes on top of this section.
 - **Another language:** translate the section including the example, adapt the requests in the test and run it. We only tested
   the German text.
 - Keep it at the end of `SOUL.md`; that is where it was tested.
