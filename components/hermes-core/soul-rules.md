@@ -97,6 +97,9 @@ never see those messages and must not process them. You can look things up with 
 archiv_datei (read-only). Quote numbers exactly as in the text; if a page is marked unconfirmed, say so.
 ```
 
+How the agent writes (plain sentences, no bold labels, no closing offers) is a section of its own with a test:
+`components/writing-style/writing-style.md`. It belongs at the end of `SOUL.md`.
+
 ## Why these rules
 
 | Rule | What happened without it |

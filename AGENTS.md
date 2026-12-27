@@ -34,6 +34,7 @@ Read this file, then only the component READMEs you need. Each component README 
 | `components/archive-paperless` | Paperless-ngx archive; `/archivan … /archivaus` photo intake over Signal with automatic stack splitting; PaddleOCR + Qwen4 validator; read-only archive tools | inference, embeddings, signal |
 | `components/home-assistant` | Home Assistant + Matter/Thread; heating schedule as helpers; agent admin plugin and handbook skill; watchdogs | hermes-core |
 | `components/chat-guard` | Keeps coding agents (you!) out of the owner's chats and the assistant's memory: a guard before every tool call, an administrator lock, health and restart tools that show no contents | hermes-core |
+| `components/writing-style` | Replies that do not sound like AI, by default: a section for `SOUL.md` compared with five humanizer skills on a local model, with a repeatable test | hermes-core |
 | `components/outside-skills` | Skills from other repositories (Anthropic, UI/UX Pro Max), updated daily with a waiting time and a scan, mounted read-only; own skill for HTML pages and charts that work in the iPhone preview | hermes-core, browser (for the page check) |
 | `components/self-check` | Weekly self-check: grades past chats with the local model, groups mistakes, proves a rule by replay before it is used | inference-ninfer, hermes-core, signal |
 | `components/backup` | Encrypted restic backup to iCloud Drive via rclone; restore procedure; backup watchdog | — |
@@ -45,7 +46,7 @@ Read this file, then only the component READMEs you need. Each component README 
 ## Install order (fresh machine)
 
 1. `host` → 2. `inference-ninfer` → 3. `embeddings` → 4. `signal` → 5. `hermes-core` →
-6. `memory-hindsight` → 7. `web-evidence`, `tts` → 8. `approvals-freigabe` → 9. `mail`, `browser` →
+6. `memory-hindsight` → 7. `web-evidence`, `tts`, `writing-style` → 8. `approvals-freigabe` → 9. `mail`, `browser` →
 10. `archive-paperless` → 11. `home-assistant` → 12. `backup` → 13. `claude-relay` (optional) →
 14. `sleep` (optional, last: it moves the model behind its gate; needs `sudo` once) → 15. `esp-wake` (optional) →
 16. `bookhawk` (optional) → 17. `outside-skills` (optional) → 18. `self-check` (optional, after some weeks of chats) →

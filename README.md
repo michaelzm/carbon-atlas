@@ -63,6 +63,7 @@ Measured in December 2026 on the [reference machine](docs/reference-machine.md) 
 | **Voice** | local Whisper turbo (STT) + KittenTTS 2 (TTS), CPU only | voice notes in and out, no cloud; iOS-playable replies via a small proxy |
 | **Idle power** | [sleep controller](components/sleep) + [ESP32 wake listener](components/esp-wake) | box suspended whenever idle; a Signal message wakes it in **~4 s**, answer in ~75 s including a cold model load |
 | **Privacy from coding agents** | [chat-guard](components/chat-guard): a guard before every tool call, owned by the administrator | 106 ways to get at chats and memory refused, 51 kinds of ordinary work still possible, 22 ms a call; its limits are described |
+| **Natural writing** | [writing-style](components/writing-style): one section in the permanent rules instead of a humanizer skill | blind ranking of 5 versions by a second model: **mean place 1.5**, stop-slop 2.6, humanizer-de 3.3, humanizer 3.8, no rules 3.8 |
 | **Pages and charts** | [outside-skills](components/outside-skills): design skills that update themselves, a chart tool that calculates, a check like the phone's preview | before, 6 of 6 test pages lost their chart in a preview without scripts and one had a wrong total; afterwards 4 of 4 passed the check, 50-85 s each |
 | **Second model, faster** | Muse Glimmer 1.5 with [`--fast-prefill`](components/inference-ninfer/bench/RESULTS.md) | first word after 20k new tokens **16.6 → 7.6 s**, benchmark unchanged |
 | **Safety** | host-side approvals over Signal reactions | sending mail and shop checkout only after the owner's 👍; the agent cannot approve itself |
@@ -87,6 +88,7 @@ Measured in December 2026 on the [reference machine](docs/reference-machine.md) 
 | [`archive-paperless`](components/archive-paperless) | Paperless-ngx archive; photograph mail into Signal, get split, OCR'd, verified documents; read-only search for the agent | inference, embeddings |
 | [`home-assistant`](components/home-assistant) | **Hermes + Home Assistant**: Matter/Thread heating schedule, admin plugin with validation/backup/rollback, handbook skill | hermes-core |
 | [`chat-guard`](components/chat-guard) | **Private means private**: Claude Code, opencode and Codex cannot read chats, logs or memory, not even for debugging; health and restart tools without contents | hermes-core |
+| [`writing-style`](components/writing-style) | **No more AI tone**: plain sentences instead of bold labels, lists and closing offers, in every reply without calling a skill; facts and sources stay in, test included | hermes-core |
 | [`outside-skills`](components/outside-skills) | **Skills that maintain themselves**: Anthropic's and UI/UX Pro Max, 3 days waiting time and a scan before every update; own skill for good-looking pages and charts on the phone | hermes-core, browser |
 | [`self-check`](components/self-check) | **An agent that learns from its mistakes, with proof**: the local model grades past chats every week; a short rule is added only if replays show that it helps | inference, hermes-core |
 | [`backup`](components/backup) | Encrypted restic backup to iCloud Drive via rclone, restore procedure, watchdog | — |
@@ -138,7 +140,7 @@ then install the matching components in order, run each Verify section and show 
 4. Follow the component's *Install* section, then its *Verify* section. *Rollback* is always one section below.
 
 Fresh machine install order: `host` → `inference-ninfer` → `embeddings` → `signal` → `hermes-core` →
-`memory-hindsight` → `web-evidence` → `tts` → `approvals-freigabe` → `mail`, `browser` → `archive-paperless` → `home-assistant`
+`memory-hindsight` → `web-evidence` → `tts` → `writing-style` → `approvals-freigabe` → `mail`, `browser` → `archive-paperless` → `home-assistant`
 → `backup` → `claude-relay` → `sleep` → `esp-wake` → `bookhawk` → `outside-skills` → `self-check` → `chat-guard`.
 
 ## FAQ
@@ -185,6 +187,10 @@ Instead there are tools that show whether everything is healthy without a single
 **Can Hermes use Claude skills (SKILL.md) from GitHub, and are updates safe?**
 Yes, the format is the same. [outside-skills](components/outside-skills) fetches chosen skills, lets every new version wait three
 days, scans it and refuses it if a program suddenly wants to go online. The agent can read the skills but not change them.
+
+**My agent sounds like ChatGPT. Which humanizer skill helps?**
+On our local model none of them helped much: they are made for editing finished English texts, and the AI look of a chat reply comes
+from its shape. A short section in the permanent rules did, see [writing-style](components/writing-style) for the comparison and its limits.
 
 **My AI server is idle 99 % of the time. How do I cut its power draw without missing messages?**
 [sleep](components/sleep) suspends the box when idle, wakes it on a timer and before scheduled jobs, and loads

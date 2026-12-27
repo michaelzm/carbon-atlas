@@ -65,7 +65,7 @@ problems, each fixed by one setting:
      --ref 45b94a09f553c4b647036ff844edb10217fc4f99 --yes-deps --enable
    ```
    Its settings are the `session_reset:` block of the overlay (`notify: false` because its notice is English).
-7. Persona and rules: write `~/.hermes/SOUL.md` from `soul-rules.md`.
+7. Persona and rules: write `~/.hermes/SOUL.md` from `soul-rules.md`; add the section of `components/writing-style` at the end.
 8. Cron watcher for the model (needs the watchdog from `inference-ninfer`):
    ```bash
    mkdir -p ~/.hermes/scripts && cp components/hermes-core/cron/qwen4_watch.py ~/.hermes/scripts/
