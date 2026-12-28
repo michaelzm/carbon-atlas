@@ -42,6 +42,12 @@ web:                                        # components/web-evidence; without i
   extract_backend: web_evidence
   cache_enabled: false                      # results depend on the question, this cache only knows the address
 
+tools:
+  connectors:
+    enabled: false                          # hosted apps through Nous' gateway: off, so tool searches never leave the machine
+nous:
+  guest: false                              # do not create a free Nous identity by itself (the default does at the first use of a connector)
+
 plugins:
   enabled:                                  # own plugins live in the components; catalog ones are installed with `hermes plugins install`
     - web_evidence                          # components/web-evidence

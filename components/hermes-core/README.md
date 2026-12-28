@@ -119,8 +119,14 @@ voice reply. Full list after upgrades: `upgrade-checklist.md`.
   server-side (components/inference-ninfer, chat-template fix), not a Hermes setting.
 - **`hermes config set` warns "not a recognized key"** for `tts.openai.base_url`; it is read anyway.
 - **Hermes' validator calls `agent.reasoning_effort` unknown**; it works.
+- **Hosted connectors are on by default.** At the first use of a connector Hermes creates a free Nous identity by itself, and
+  from then on the words of every tool search go to Nous' gateway. Before that nothing is sent. The overlay switches both off
+  (`tools.connectors.enabled`, `nous.guest`).
 - **Plugin toolsets are per platform**: a plugin tool is invisible to the agent until its toolset is in
-  `platform_toolsets.<platform>`.
+  `platform_toolsets.<platform>`. Add it to the list by hand: `hermes tools enable <name>` works too, but it replaces the
+  short form `hermes-signal` with a fixed list, and tools of later versions are missing there.
+- **Tools of plugins are loaded on demand**: the model sees their names and first looks up how to call them
+  (`tools.tool_search`). `enabled: off` shows them all directly, for more tokens in every prompt.
 - **Plugin commands are not listed by Hermes' `/help`**; components/browser's `vault_chat` adds its own section.
 - **Files reach Signal only from `/opt/data/cache/`** (`MEDIA:<path>`); anything else is dropped silently.
 - **`hermes -z "..."` test turns are retained into Hindsight** as if the owner had said them; delete the test
