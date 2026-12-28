@@ -50,6 +50,12 @@ docker exec -u hermes hermes hermes plugins install michaelzm/carbon-shelf/herme
 Set `api_url: http://host.docker.internal:8101` in the plugin's settings, add the toolset `carbon-shelf` to the platforms that should have it, restart Hermes.
 Ask the owner before publishing `:8100` on the LAN: the pages have no login.
 
+Any other agent that speaks MCP gets the same tool without the plugin, for example Claude Code:
+```bash
+claude mcp add carbon-shelf -- python3 ~/carbon-shelf/tools/mcp_server.py
+```
+If the model of that agent runs in a cloud, the answers about the books go there too.
+
 ## Verify
 `curl -s localhost:8101/api/state` returns JSON. In the chat `/books` answers without the model. `python3 tools/demo_shelf.py shelf.jpg` draws a test shelf.
 

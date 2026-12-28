@@ -60,7 +60,7 @@ Without changes: `host`, `inference-ninfer`, `embeddings`, `tts` (OpenAI-compati
 | `browser` | Chromium and its policy | the agent's browser tool, pointed at the CDP address |
 | `archive-paperless` | Paperless and the second reader | a search tool for the Paperless API as in `hermes/plugins/paperless`, with a user that may view and add but not change; photo intake: `hermes/plugins/archiv` |
 | `home-assistant` | automations and helpers | Home Assistant's API for control; `hermes/plugins/ha_admin` shows how to check, copy and take back a change |
-| `carbon-shelf` | the app | `books(args)` in its `hermes-plugin/__init__.py` is a plain function that also runs without Hermes |
+| `carbon-shelf` | the app | nothing to build: `tools/mcp_server.py` in its repository is an MCP server with the same tool `books` |
 | `signal` | signal-cli and the voice proxy | the agent's Signal adapter, pointed at the proxy |
 | `sleep` | the model gate on :8000 | the agent's model address. A file in `~/sleep/holds/` keeps the box awake, see its README |
 | `outside-skills` | the folder of skills and its updater | mount the folder read-only where the agent looks for `SKILL.md` files |

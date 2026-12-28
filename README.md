@@ -161,7 +161,7 @@ the result of each Verify section.
 | 🔌 | [`outside-skills`](components/outside-skills) | skills from other people that update themselves: three days of waiting, a scan, read-only. And one for pages and charts that work on the phone |
 | 🌍 | [`claude-relay`](components/claude-relay) | write to Claude Code on the server from Signal, when something needs repair and you are not at home |
 
-**You use another agent?** Take a 🔌 service as it is. Its connector is usually one small file in `hermes/plugins/` that calls the service over HTTP. It shows you, or your coding agent, which calls your own tool has to make.
+**You use another agent?** Take a 🔌 service as it is. Its connector is usually one small file in `hermes/plugins/` that calls the service over HTTP. It shows you, or your coding agent, which calls your own tool has to make. Carbon Shelf already comes with an MCP server.
 
 ## How it fits together
 
