@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 262" width="840" height="262" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Helvetica, Arial, sans-serif" role="img" aria-label="Usual web search gives the model ten links with short previews: 29 of 49 questions right. Better: the paragraphs that answer the question, with source and date: 45 of 49 right with the same model.">
+<rect x="0.5" y="0.5" width="365" height="261" rx="18" fill="#f6f8fa" stroke="#d5dce3"/>
+<text x="22" y="36" font-size="19" fill="#191919" font-weight="700">Usual: ten links</text>
+<rect x="474.5" y="0.5" width="365" height="261" rx="18" fill="#f6f8fa" stroke="#d5dce3"/>
+<text x="496" y="36" font-size="19" fill="#191919" font-weight="700">Better: the paragraph</text>
+<rect x="22" y="60" width="120" height="9" rx="4" fill="#b9c2cb"/>
+<rect x="22" y="74" width="290" height="7" rx="3" fill="#e2e7ec"/>
+<rect x="22" y="93" width="173" height="9" rx="4" fill="#b9c2cb"/>
+<rect x="22" y="107" width="253" height="7" rx="3" fill="#e2e7ec"/>
+<rect x="22" y="126" width="136" height="9" rx="4" fill="#b9c2cb"/>
+<rect x="22" y="140" width="216" height="7" rx="3" fill="#e2e7ec"/>
+<rect x="22" y="159" width="189" height="9" rx="4" fill="#b9c2cb"/>
+<rect x="22" y="173" width="259" height="7" rx="3" fill="#e2e7ec"/>
+<rect x="22" y="192" width="152" height="9" rx="4" fill="#b9c2cb"/>
+<rect x="22" y="206" width="222" height="7" rx="3" fill="#e2e7ec"/>
+<rect x="496" y="58" width="300" height="8" rx="4" fill="#e2e7ec"/>
+<rect x="496" y="76" width="316" height="16" rx="4" fill="#1f6fcb"/>
+<text x="506" y="88.5" font-size="13" fill="#ffffff" font-weight="600">the sentence with the answer</text>
+<rect x="496" y="102" width="210" height="8" rx="4" fill="#e2e7ec"/>
+<text x="496" y="130" font-size="14" fill="#5f6670">source, date</text>
+<rect x="496" y="156" width="300" height="8" rx="4" fill="#e2e7ec"/>
+<rect x="496" y="174" width="316" height="8" rx="4" fill="#e2e7ec"/>
+<text x="496" y="202" font-size="14" fill="#5f6670">source, date</text>
+<text x="22" y="246" font-size="17" fill="#5f6670" font-weight="600">29 of 49 questions right</text>
+<text x="496" y="246" font-size="17" fill="#191919" font-weight="700">45 of 49, same model</text>
+<path d="M390 131L450 131" fill="none" stroke="#1f6fcb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M441 138L450 131L441 124" fill="none" stroke="#1f6fcb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

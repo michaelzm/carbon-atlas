@@ -5,7 +5,7 @@
 # Do NOT add `init: true` (s6-overlay must be PID 1) and do NOT use `user:` (the image drops to HERMES_UID itself).
 services:
   hermes:
-    image: nousresearch/hermes-agent:stable
+    image: nousresearch/hermes-agent:v1.1.1     # pinned: updates on purpose, see upgrade-checklist.md
     container_name: hermes
     command: gateway run
     restart: unless-stopped

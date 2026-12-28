@@ -1,0 +1,22 @@
+{"places": 23, "any": 8, "connector": 12, "hermes": 3,
+ "regions": [
+  ["Think", [["Server and GPU", "host"], ["Local model", "inference-ninfer"], ["Embeddings", "embeddings"], ["Agent settings", "hermes-core"]]],
+  ["Know", [["Memory", "memory-hindsight"], ["Web search", "web-evidence"], ["Paper archive", "archive-paperless"], ["Bookshelf", "carbon-shelf"]]],
+  ["Talk", [["Signal", "signal"], ["Voice", "tts"], ["Plain writing", "writing-style"], ["Your own style", "carbon-twin"]]],
+  ["Act", [["Mail", "mail"], ["Browser", "browser"], ["Smart home", "home-assistant"]]],
+  ["Stay yours", [["Approvals", "approvals-freigabe"], ["Private chats", "chat-guard"], ["Backup", "backup"]]],
+  ["Rest", [["Sleep", "sleep"], ["Wake on message", "esp-wake"]]],
+  ["Grow", [["Self-check", "self-check"], ["Safe skills", "outside-skills"], ["Repair by chat", "claude-relay"]]]],
+ "scenes": [
+  ["Know", "Web search", "29 → 45", "of 49 questions right, same model"],
+  ["Know", "Memory", "6–9 s → 1 s", "and 20 good memories instead of 100"],
+  ["Think", "Long chats", "–14,000 tokens", "of old thoughts, sent again every turn"],
+  ["Stay yours", "Approvals", "0 mails", "leave without your 👍"],
+  ["Rest", "Sleep", "awake in 4 s", "when you text it, asleep when idle"]],
+ "changes": [
+  {"title": "Questions right with web search", "unit": "of 49", "max": 49, "before": [29], "after": [45], "source": "web-evidence"},
+  {"title": "Wait for the memory", "unit": "s", "max": 9, "before": [6, 9], "after": [0.7, 1.3], "less": true, "source": "memory-hindsight"},
+  {"title": "Context on one 24 GB card", "unit": "k tokens", "max": 262, "before": [131], "after": [262], "source": "inference-ninfer"},
+  {"title": "First word after 20,000 new tokens", "unit": "s", "max": 16.6, "before": [16.6], "after": [7.6], "less": true, "source": "inference-ninfer"},
+  {"title": "Natural tone: mean place of 5, 1 is best", "unit": "", "max": 5, "before": [3.8], "after": [1.5], "less": true, "source": "writing-style"},
+  {"title": "Pages whose chart shows on the phone", "labels": ["0 of 6", "4 of 4"], "unit": "%", "max": 100, "before": [0], "after": [100], "source": "outside-skills"}]}

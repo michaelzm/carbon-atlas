@@ -24,7 +24,7 @@ Measured with Muse Glimmer 1.5 on twelve strangers from an open chat dataset (Wi
 See it at work: the [README of the repository](https://github.com/michaelzm/carbon-twin#readme) shows the same question answered by the twins of six made-up people, in English, Spanish and German.
 
 ## Depends on
-- `hermes-core`, Hermes 1.0.3 or newer.
+- `hermes-core`, Hermes 1.1.1 or newer (the README of the plugin names a version for 1.0.3 to 1.1.0).
 - `inference-ninfer`: any model that Hermes can use and that answers in JSON. No second model, no embeddings, no extra service.
 - `signal`: that is where it learns by default. Other chat platforms work too (setting `platforms`).
 - `writing-style` is a good base below it: the card of the twin wins where the two differ.
@@ -55,7 +55,7 @@ Restart Hermes (`~/chat-guard/agent-restart` waits for a quiet moment).
 
 ## Configuration
 - `quiet_minutes` (3): how long the chat has to be quiet before it learns.
-- `read_archive` (true): at the first start it reads up to 700 of the owner's older direct messages from Hermes' own archive.
+- `read_archive` (false): it begins at zero and learns from new messages. The archive does not say who wrote a message, so an early start is up to the owner: `/twin import` asks first.
 - `/twin light` keeps normal capitals and end marks and only takes over wording and manner, `/twin off` stops it but keeps learning.
 
 ## Verify

@@ -2,7 +2,7 @@
 name: email-drafting
 description: "Write an email for the user (mail_send): facts first, draft, strict proofreading by a subagent at maximum reasoning, then the approval card."
 version: 1.1.0
-author: hermes-improvement-kit
+author: carbon-atlas
 license: MIT
 platforms: [linux]
 metadata:

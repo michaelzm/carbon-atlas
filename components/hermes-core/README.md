@@ -30,13 +30,13 @@ problems, each fixed by one setting:
 ## Files
 | Repo path | Install to | Notes |
 |---|---|---|
-| `compose.yaml` | `~/hermes/compose.yaml` | image `nousresearch/hermes-agent:stable`, data volume `~/.hermes:/opt/data` |
+| `compose.yaml` | `~/hermes/compose.yaml` | image `nousresearch/hermes-agent:v1.1.1` (pinned), data volume `~/.hermes:/opt/data` |
 | `hermes.env.example` | `~/.hermes/.env` (chmod 600) | all env names Hermes uses, with the providing component |
 | `config-overlay.yaml` | merged into `~/.hermes/config.yaml` | only the keys this setup changes, each commented |
 | `merge-config.py` | `~/.hermes/merge-config.py` | comment-preserving deep merge (ruamel.yaml from the Hermes venv) |
 | `soul-rules.md` | rules into `~/.hermes/SOUL.md` | behaviour rules template, no personal facts |
 | `cron/qwen4_watch.py` | `~/.hermes/scripts/qwen4_watch.py` | "Modell-Wächter": tells the owner when the model watchdog restarted Qwen4 |
-| `upgrade-checklist.md` | — | what to check after `docker compose pull` |
+| `upgrade-checklist.md` | — | how to go to a newer version, what 1.1 changed, and what to check |
 | `../memory-hindsight/qwen-pick-hook.sh` | `~/hermes/qwen-pick-hook.sh` | mounted as `/etc/cont-init.d/60-qwen-pick` by `compose.yaml` |
 
 ## Install

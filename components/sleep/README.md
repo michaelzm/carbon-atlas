@@ -63,7 +63,7 @@ idle time · 45 s after a timer wake (queued messages) · 15 min after a WoL/pow
 before to 4 min after a scheduled event · an SSH terminal had input or output in the last 20 min (scp/sftp always) ·
 GDM runs · a Claude relay run · listed systemd units run · a `block` sleep inhibitor · CPU above the thresholds ·
 `sleepctl stay/off` · the agent's `wachplan wach_bleiben` · an **app hold**: any `~/sleep/holds/*.json` with
-`{"until": <unix ts>, "why": "..."}` in the future (capped at 12 h; local services such as `bookhawk` write one
+`{"until": <unix ts>, "why": "..."}` in the future (capped at 12 h; local services such as `carbon-shelf` write one
 while they work and delete it when done).
 
 **Wakes for**: the poll interval · Hermes cron jobs (`~/.hermes/cron/jobs.json`, except interval jobs under 60 min) ·

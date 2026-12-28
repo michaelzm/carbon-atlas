@@ -22,7 +22,7 @@ Results: `results/NAME.json` (numbers and every wrong answer), `results/NAME.ans
 |---|---|
 | speed | reading and writing speed at several lengths |
 | agent, tools | whole jobs with simulated tools; the right tool with the right values |
-| replies, pick, facts | the small helper jobs of BookHawk and the memory |
+| replies, pick, facts | the small helper jobs of Carbon Shelf and the memory |
 | reason_high, reason_off, instr, code | logic and arithmetic, following instructions, Python that really runs |
 | books, docs | authors without inventing any, reading photographed documents |
 | long45, long100, far60, far120, far200 | finding facts in 45k-200k tokens; `far` also needs facts that only make sense together |

@@ -1,8 +1,9 @@
 # Hermes upgrade checklist
 
-The image (`nousresearch/hermes-agent:stable`) holds no data; everything lives in `~/.hermes` (mounted at
-`/opt/data`). Upgrades are `pull + up -d`, then these checks, because several local changes sit in places an
-upgrade can reset.
+The image holds no data; everything lives in `~/.hermes` (mounted at `/opt/data`). `compose.yaml` names a fixed
+version, so an upgrade happens on purpose: read the release notes, set the new version, then the steps and checks
+below, because several local changes sit in places an upgrade can reset. Keep the old image until everything
+works; the way back is the old version plus the snapshot, because a new version may change the format of the data.
 
 ## Upgrade
 
@@ -12,6 +13,18 @@ cd ~/hermes && docker compose pull && docker compose up -d
 docker logs -f hermes                                   # wait for "✓ signal connected"
 ```
 Never run `docker compose down -v` in `~/hindsight`: `-v` deletes the memory volume.
+
+## Coming from 1.0.x
+
+Version 1.1 does two more things on its own. Both are settings:
+
+| Setting | What it does | Off with |
+|---|---|---|
+| `plugins.auto_apply` | plugins from the catalogue or from Git update themselves; those installed with `--ref` stay where they are | `hermes plugins auto-update off` |
+| `cron.proactive` | the agent creates reminders and small jobs by itself when you mention an appointment or something to keep an eye on | `hermes config set cron.proactive false` |
+
+New plugins for the catalogue need the plugin SDK (`hermes_sdk`), which comes with 1.1.1. Older plugins with
+`register(ctx)` still work.
 
 ## Checks
 

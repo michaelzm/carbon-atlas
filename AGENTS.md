@@ -1,8 +1,10 @@
 # AGENTS.md: start here
 
-You are an AI agent and someone handed you this repository. It is a kit of tested improvements for a
-**self-hosted Hermes Agent** (NousResearch) that runs fully local: one Linux box with a 24 GB GPU, the
-owner talks to the agent over Signal. Every component is a small, documented, reversible change.
+You are an AI agent and someone handed you this repository. Carbon Atlas is a field guide to a personal AI agent that
+runs at home: 23 places (components), each a small, documented, reversible change with the reason, the measurements
+and what did not help. The worked example is a self-hosted **Hermes Agent** (NousResearch) with a local model on one
+24 GB GPU, reached over Signal. The owner may use another agent, another card or another messenger: see
+"Another agent than Hermes" below, and ask before you install Hermes for them.
 
 Read this file, then only the component READMEs you need. Each component README has the same sections
 (see `docs/component-template.md`): Why, Depends on, Files, Install, Configuration, Verify, Rollback, Gotchas.
@@ -11,10 +13,11 @@ Read this file, then only the component READMEs you need. Each component README 
 
 | Task | Read |
 |---|---|
-| Restore the original machine after a failure | `docs/restore.md`, then `components/backup` |
-| Improve an existing Hermes setup | the table below; pick components, respect "Depends on" |
+| Improve an existing agent, Hermes or not | the table below; pick components, respect "Needs" |
+| Explain an idea without installing anything | `README.md` ("Ten things worth knowing", "What did not help"), then the component's "Why" |
 | Build the whole setup from scratch | `docs/architecture.md`, then the install order below |
-| Understand why something is the way it is | the component's "Why" and "Gotchas" sections |
+| Know how good it is | `docs/results.md`, and the tests in the component |
+| Restore the original machine after a failure | `docs/restore.md`, then `components/backup` |
 
 ## Components
 
@@ -42,7 +45,26 @@ Read this file, then only the component READMEs you need. Each component README 
 | `components/claude-relay` | Optional: talk to Claude Code on the box from Signal (`/claudean`, `/claudeaus`) | signal |
 | `components/sleep` | Suspend when idle, timer wakes (5 min day / 30 min night + cron jobs + HA time triggers), model loaded on demand through a gate on :8000; agent tool `wachplan` | inference-ninfer, signal, hermes-core |
 | `components/esp-wake` | Optional: ESP32 as a linked Signal device that wakes the sleeping box by Wake-on-LAN within seconds of a message; OLED status | sleep, an ESP32 |
-| `components/bookhawk` | Optional: home library from shelf photos (own repository michaelzm/bookhawk, plugin `bookhawk`: tool `books`, command `/books`), LAN web UI, HTML export | inference, signal, hermes-core |
+| `components/carbon-shelf` | Optional: home library from shelf photos (own repository michaelzm/carbon-shelf, plugin `carbon-shelf`: tool `books`, command `/books`), LAN web UI, HTML export; used to be called BookHawk | inference, signal, hermes-core |
+
+## Another agent than Hermes
+
+Without changes: `host`, `inference-ninfer`, `embeddings`, `tts` (OpenAI-compatible APIs), `writing-style` (text for the system prompt, German),
+`backup`, `esp-wake`, `claude-relay`. Only for Hermes: `hermes-core`, `carbon-twin`, `self-check`. The others are local services, and the owner's agent needs a connector:
+
+| Component | Keep | Connect |
+|---|---|---|
+| `web-evidence` | the service on :8102 | a tool that sends `POST /search {"query", "question"}` and `POST /read {"urls", "question"}` (its README, "Configuration"). Pass the person's whole question, it stays on the machine and decides what fits |
+| `memory-hindsight` | Hindsight and its settings | before a turn: let the model rewrite the question, one search for 50 candidates, let the model pick at most 20. Both prompts are in `qwen_pick.py` |
+| `mail`, `approvals-freigabe` | both services | tools that make the HTTP calls in `hermes/plugins/mail` and `hermes/plugins/freigabe`. The agent gets its own token, never the internal one |
+| `browser` | Chromium and its policy | the agent's browser tool, pointed at the CDP address |
+| `archive-paperless` | Paperless and the second reader | a search tool for the Paperless API as in `hermes/plugins/paperless`, with a user that may view and add but not change; photo intake: `hermes/plugins/archiv` |
+| `home-assistant` | automations and helpers | Home Assistant's API for control; `hermes/plugins/ha_admin` shows how to check, copy and take back a change |
+| `carbon-shelf` | the app | `books(args)` in its `hermes-plugin/__init__.py` is a plain function that also runs without Hermes |
+| `signal` | signal-cli and the voice proxy | the agent's Signal adapter, pointed at the proxy |
+| `sleep` | the model gate on :8000 | the agent's model address. A file in `~/sleep/holds/` keeps the box awake, see its README |
+| `outside-skills` | the folder of skills and its updater | mount the folder read-only where the agent looks for `SKILL.md` files |
+| `chat-guard` | the guard and the lock | the lists at the top of `guard.py`: folders, containers and ports of the owner's agent, then add cases to `cases.txt` |
 
 ## Install order (fresh machine)
 
@@ -50,7 +72,7 @@ Read this file, then only the component READMEs you need. Each component README 
 6. `memory-hindsight` → 7. `web-evidence`, `tts`, `writing-style` → 8. `approvals-freigabe` → 9. `mail`, `browser` →
 10. `archive-paperless` → 11. `home-assistant` → 12. `backup` → 13. `claude-relay` (optional) →
 14. `sleep` (optional, last: it moves the model behind its gate; needs `sudo` once) → 15. `esp-wake` (optional) →
-16. `bookhawk` (optional) → 17. `outside-skills` (optional) → 18. `self-check` (optional, after some weeks of chats) →
+16. `carbon-shelf` (optional) → 17. `outside-skills` (optional) → 18. `self-check` (optional, after some weeks of chats) →
 19. `carbon-twin` (optional) → 20. `chat-guard` (recommended, last: afterwards you can no longer read logs and chats of Hermes).
 
 Install folders differ from component names, because scripts and units refer to them. Each component
@@ -76,7 +98,7 @@ In component folders, `host/<dir>` installs to `~/<dir>` and `hermes/...` to `~/
   `http://host.docker.internal:8000/v1`, model id `qwen4`, usually with
   `chat_template_kwargs: {"enable_thinking": false}` for small helper calls.
 
-## Rules for agents working with this kit
+## Rules for agents working with the Atlas
 
 - **Ask the owner** before anything outward-facing or hard to undo: sending mail, ordering, deleting data,
   exposing a port to the LAN, pushing to a public repository.

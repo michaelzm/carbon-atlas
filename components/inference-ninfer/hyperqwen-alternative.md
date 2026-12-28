@@ -1,7 +1,7 @@
 # HyperQwen: the previous server, kept as rollback
 
 [HyperQwen](https://github.com/syv-ai/HyperQwen) (patched vLLM, Docker) served Qwen4-35B-A3B on the same
-RTX 3090 before ninfer-all (tested at upstream commit `055c7de`). It is not part of this kit; this page lists
+RTX 3090 before ninfer-all (tested at upstream commit `055c7de`). It is not part of the Atlas; this page lists
 the local changes that made it work for Hermes, in case you go back or run it on a GPU ninfer-all lacks.
 
 Switch: `$HOME/ninfer-all/use-hyperqwen` (stops ninfer, starts HyperQwen from `$HOME/HyperQwen/qwen4`, sets

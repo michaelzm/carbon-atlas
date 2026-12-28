@@ -2,7 +2,7 @@
 name: rewe-browser-shopping
 description: Use when shopping or editing a REWE online cart via browser.
 ---
-<!-- Template from hermes-improvement-kit: replace <OWNER_NAME>, <POSTCODE>, <PICKUP_MARKET>, <GROCERY_BUDGET>
+<!-- Template from carbon-atlas: replace <OWNER_NAME>, <POSTCODE>, <PICKUP_MARKET>, <GROCERY_BUDGET>
      and rewrite the preferences section. Selectors were valid in Dec 2026; the agent adds new findings itself. -->
 
 # REWE Browser-Shopping (rewe.de)

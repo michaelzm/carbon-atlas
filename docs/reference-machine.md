@@ -1,6 +1,6 @@
 # Reference machine
 
-The kit was built and measured on this machine. Numbers in the component READMEs refer to it.
+Everything in the Atlas was built and measured on this machine. Numbers in the component READMEs refer to it.
 
 | Part | Value |
 |---|---|
@@ -40,7 +40,7 @@ Idle: about 7 GB RAM available with the n-gram table locked. The table lock rele
   slower first tokens when the table is not in the page cache. Run archivki only when RAM is free.
 - **RTX 5090 / DGX Spark**: upstream NInfer supports them directly. ninfer-all is the fork that also
   builds for the 3090.
-- **No GPU**: not supported by this kit. The agent needs a strong tool-calling model with ≥64k context.
+- **No GPU**: not covered here. The agent needs a strong tool-calling model with ≥64k context.
 
 ## Host settings this setup relies on
 

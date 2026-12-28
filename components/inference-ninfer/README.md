@@ -24,7 +24,7 @@ Three fixes on top of a plain install matter for Hermes:
 ## Depends on
 - `host` (Docker, NVIDIA driver with CUDA 13 support + nvidia-container-toolkit, user linger for the watchdog timer).
 - GPU: 24 GB (RTX 3090 tested). ninfer's static plan takes ~23.8 of 24.6 GB, so **nothing else runs on the GPU**:
-  embeddings, TTS, STT and OCR are CPU services in this kit. No desktop session while Qwen4 starts.
+  embeddings, TTS, STT and OCR are CPU services here. No desktop session while Qwen4 starts.
 - RAM: 31 GB host tested (budget below). Disk: ~33 GB for the model files.
 - Consumers (install later): `hermes-core`, `memory-hindsight`, `archive-paperless` reach it as
   `http://host.docker.internal:8000/v1`, model `qwen4`.

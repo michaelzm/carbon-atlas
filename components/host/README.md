@@ -57,7 +57,7 @@ in `~/.hermes/.env` (not a secret).
 ## Configuration
 - Desktop on for a session: `sudo sh ~/desktop/desktop-on.sh`; back to headless: `sudo sh ~/desktop/desktop-off.sh`.
   **Do not (re)start Qwen4 while the desktop runs.**
-- Port pattern used by every service in this kit: `127.0.0.1:<port>` for the host and `172.17.0.1:<port>` (the
+- Port pattern used by every service in the Atlas: `127.0.0.1:<port>` for the host and `172.17.0.1:<port>` (the
   docker0 gateway) for containers, which reach it as `host.docker.internal:<port>` (`extra_hosts:
   host.docker.internal:host-gateway`). Nothing is published to the LAN unless a component says so.
 - Hermes' page extraction (`web.extract_backend`) has no local option of its own; `web-evidence` adds one. Without it, `exa`

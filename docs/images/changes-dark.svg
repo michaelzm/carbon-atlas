@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 480" width="840" height="480" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Helvetica, Arial, sans-serif" role="img" aria-label="Before and after. Questions right with web search: 29 of 49, then 45 of 49. Wait for the memory: 6–9 s, then 0.7–1.3 s. Context on one 24 GB card: 131 k tokens, then 262 k tokens. First word after 20,000 new tokens: 16.6 s, then 7.6 s. Natural tone: mean place of 5, 1 is best: 3.8, then 1.5. Pages whose chart shows on the phone: 0 of 6, then 4 of 4">
+<rect x="0.5" y="0.5" width="407" height="131" rx="18" fill="#161b22" stroke="#30363d"/>
+<text x="20" y="32" font-size="17" fill="#efefef" font-weight="650">Questions right with web search</text>
+<rect x="20" y="50" width="166.604" height="24" rx="4" fill="#565e68"/>
+<text x="196.604" y="68" font-size="17" fill="#9da5ae">29 of 49</text>
+<rect x="20" y="86" width="258.523" height="24" rx="4" fill="#1f6feb"/>
+<text x="288.523" y="104" font-size="17" fill="#efefef" font-weight="700">45 of 49</text>
+<rect x="432.5" y="0.5" width="407" height="131" rx="18" fill="#161b22" stroke="#30363d"/>
+<text x="452" y="32" font-size="17" fill="#efefef" font-weight="650">Wait for the memory</text>
+<rect x="452" y="50" width="271.473" height="24" rx="4" fill="#565e68" opacity=".45"/>
+<rect x="452" y="50" width="180.982" height="24" rx="4" fill="#565e68"/>
+<text x="733.473" y="68" font-size="17" fill="#9da5ae">6–9 s</text>
+<rect x="452" y="86" width="39.2128" height="24" rx="4" fill="#1f6feb" opacity=".45"/>
+<rect x="452" y="86" width="21.1146" height="24" rx="4" fill="#1f6feb"/>
+<text x="501.213" y="104" font-size="17" fill="#efefef" font-weight="700">0.7–1.3 s</text>
+<rect x="0.5" y="150.5" width="407" height="131" rx="18" fill="#161b22" stroke="#30363d"/>
+<text x="20" y="182" font-size="17" fill="#efefef" font-weight="650">Context on one 24 GB card</text>
+<rect x="20" y="200" width="120.13" height="24" rx="4" fill="#565e68"/>
+<text x="150.13" y="218" font-size="17" fill="#9da5ae">131 k tokens</text>
+<rect x="20" y="236" width="240.26" height="24" rx="4" fill="#1f6feb"/>
+<text x="270.26" y="254" font-size="17" fill="#efefef" font-weight="700">262 k tokens</text>
+<rect x="432.5" y="150.5" width="407" height="131" rx="18" fill="#161b22" stroke="#30363d"/>
+<text x="452" y="182" font-size="17" fill="#efefef" font-weight="650">First word after 20,000 new tokens</text>
+<rect x="452" y="200" width="299.357" height="24" rx="4" fill="#565e68"/>
+<text x="761.357" y="218" font-size="17" fill="#9da5ae">16.6 s</text>
+<rect x="452" y="236" width="137.055" height="24" rx="4" fill="#1f6feb"/>
+<text x="599.055" y="254" font-size="17" fill="#efefef" font-weight="700">7.6 s</text>
+<rect x="0.5" y="300.5" width="407" height="131" rx="18" fill="#161b22" stroke="#30363d"/>
+<text x="20" y="332" font-size="17" fill="#efefef" font-weight="650">Natural tone: mean place of 5, 1 is best</text>
+<rect x="20" y="350" width="247.849" height="24" rx="4" fill="#565e68"/>
+<text x="277.849" y="368" font-size="17" fill="#9da5ae">3.8</text>
+<rect x="20" y="386" width="97.835" height="24" rx="4" fill="#1f6feb"/>
+<text x="127.835" y="404" font-size="17" fill="#efefef" font-weight="700">1.5</text>
+<rect x="432.5" y="300.5" width="407" height="131" rx="18" fill="#161b22" stroke="#30363d"/>
+<text x="452" y="332" font-size="17" fill="#efefef" font-weight="650">Pages whose chart shows on the phone</text>
+<rect x="452" y="350" width="3" height="24" rx="4" fill="#565e68"/>
+<text x="465" y="368" font-size="17" fill="#9da5ae">0 of 6</text>
+<rect x="452" y="386" width="303.81" height="24" rx="4" fill="#1f6feb"/>
+<text x="765.81" y="404" font-size="17" fill="#efefef" font-weight="700">4 of 4</text>
+<rect x="2" y="456" width="18" height="18" rx="4" fill="#565e68"/>
+<text x="28" y="471" font-size="16" fill="#9da5ae">before</text>
+<rect x="102" y="456" width="18" height="18" rx="4" fill="#1f6feb"/>
+<text x="128" y="471" font-size="16" fill="#9da5ae">after</text>
+</svg>

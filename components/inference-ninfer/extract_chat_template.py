@@ -22,7 +22,7 @@ CHANGES = [
      b"{%- set preserve_thinking = false if preserve_thinking is none else preserve_thinking -%}"),
 ]
 HEADER = (
-    b"{#- hermes-improvement-kit: the Qwen4 template stored in the ninfer model file, with one change: preserve_thinking\n"
+    b"{#- carbon-atlas: the Qwen4 template stored in the ninfer model file, with one change: preserve_thinking\n"
     b"    defaults to false (was true). With true, Hermes' resent reasoning of every earlier turn re-enters the prompt\n"
     b"    (52k-token prompts, runaway thinking loops). A request can still set preserve_thinking=true explicitly.\n"
     b"    Re-create after a model update: python3 -I extract_chat_template.py <model.ninfer> > chat_template.jinja -#}\n"

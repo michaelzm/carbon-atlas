@@ -2,7 +2,7 @@
 name: home-assistant
 description: "<OWNER_NAME>'s smart home (Home Assistant on <HOST>): devices, heating/vacuum routines, how to change schedules and automations safely, add new devices, and fix problems without outside help."
 version: 1.0.0
-author: hermes-improvement-kit
+author: carbon-atlas
 license: MIT
 platforms: [linux]
 metadata:
