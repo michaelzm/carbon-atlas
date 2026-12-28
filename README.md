@@ -113,8 +113,10 @@ All of it sounded good, so it was tried. You can skip it:
 **With a coding agent.** The Atlas is written for them too. Clone it onto your machine and say what you want:
 
 ```text
-Read AGENTS.md. I use <my agent> with <my model server>. I want <better web search | a memory that works |
-approvals | the box to sleep>. Check what is already there, install what fits, and show me the result of each Verify section.
+Read AGENTS.md. I use <my agent> with <my model server>.
+I want <better web search, a memory that works, approvals ...>.
+Check what is already there, install what fits, and show me
+the result of each Verify section.
 ```
 
 **By hand.** Pick a place below. Every README has the same sections: why, what it depends on, files, install, configuration, verify, rollback and the traps. Personal values are marked `<LIKE_THIS>`, the list is in [docs/placeholders.md](docs/placeholders.md).
